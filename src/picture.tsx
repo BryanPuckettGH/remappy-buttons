@@ -34,8 +34,9 @@ export function useHeld(now: string[], pressed?: (button: string) => void): stri
   return held;
 }
 
-/** A button in words, also one that this app gives no job. */
-export function buttonName(b: string): string {
+/** A button in words, also one that this app gives no job. On the original Legion Go, RB has M1 written on it too. */
+export function buttonName(b: string, { id }: State["device"]): string {
+  if (b === "rb" && id === "go1") return "RB (M1)";
   if (b === "legion_l" || b === "legion_r") return `Legion ${b.slice(-1).toUpperCase()}`;
   return b === "wheel" ? T.status.wheel : /^[A-Z]\d$/.test(b) ? b : jobName(b);
 }

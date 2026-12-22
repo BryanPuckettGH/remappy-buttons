@@ -41,7 +41,7 @@ export function Hero({ state }: { state: State }) {
   const sides = cells.left || cells.right;
   const shows = state.supported && can.remap;
   const free = Object.keys(state.buttons).length === 0;
-  const text = !state.supported ? T.unknown.safe : can.steam ? T.status.deck : !shows ? T.status.none : front ? T.status.front(buttonName(front)) : can.hears || free ? T.status.hint : "";
+  const text = !state.supported ? T.unknown.safe : can.steam ? T.status.deck : !shows ? T.status.none : front ? T.status.front(buttonName(front, state.device)) : can.hears || free ? T.status.hint : "";
   return (
     <div className="rb-hero">
       <Picture state={state} held={held} sign={(b) => state.buttons[b] && jobSign(state.buttons[b])}>

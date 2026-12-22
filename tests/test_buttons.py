@@ -49,7 +49,7 @@ THEIRS = """- name: Somebody's idea
   target_events:
   - keyboard: KeyF5
 """
-GO = ("LeftPaddle1", "LeftPaddle2", "RightPaddle1", "RightPaddle2", "RightPaddle3", "RightStickTouch", "South")
+GO = ("LeftPaddle1", "LeftPaddle2", "RightPaddle1", "RightPaddle2", "RightPaddle3", "LeftStickTouch", "RightStickTouch", "South")     # LeftStickTouch: an owner's report, although no button of the original sends it
 
 
 class Pretend:

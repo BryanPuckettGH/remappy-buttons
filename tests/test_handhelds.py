@@ -90,7 +90,7 @@ def test_everything_comes_and_goes_without_a_trace(on, code):
         assert k.log == []
 
 
-NAMES = {"go": ("Lenovo Legion Go", ("LeftPaddle1", "LeftPaddle2", "RightPaddle1", "RightPaddle2", "RightStickTouch"), {"left": ["Y1", "Y2"], "right": ["Y3", "M2", "M3"]}),
+NAMES = {"go": ("Lenovo Legion Go", ("LeftPaddle1", "LeftPaddle2", "LeftStickTouch", "RightPaddle1", "RightPaddle2", "RightStickTouch"), {"left": ["Y1", "Y2"], "right": ["Y3", "M2", "M3"]}),
          "go2": ("Lenovo Legion Go 2", ("LeftPaddle1", "LeftPaddle2", "LeftStickTouch", "RightPaddle1", "RightPaddle2", "RightStickTouch"), {"left": ["Y1", "Y2"], "right": ["Y3", "M1", "M2", "M3"]}),
          "gos": ("Lenovo Legion Go S", ("LeftPaddle1", "RightPaddle1"), {"left": ["Y1"], "right": ["Y2"]}),
          "two": (None, ("LeftPaddle1", "RightPaddle1"), {"left": ["L4"], "right": ["R4"]}),

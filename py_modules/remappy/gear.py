@@ -19,8 +19,11 @@ OXP = ("1a86", ("fe00",))
 
 # The back buttons: what they are called here, and what InputPlumber calls them (see plumber.py).
 # Which of them there really are, InputPlumber says itself.
+# On the original Legion Go M1 is the same button as RB (Lenovo's user guide, and an owner's test), although
+# InputPlumber offers a place for it. The Legion Go 2 has one of its own.
 GO_BACK = {"left": {"Y1": "LeftPaddle1", "Y2": "LeftPaddle2"},
-           "right": {"Y3": "RightPaddle1", "M1": "LeftStickTouch", "M2": "RightStickTouch", "M3": "RightPaddle2"}}
+           "right": {"Y3": "RightPaddle1", "M2": "RightStickTouch", "M3": "RightPaddle2"}}
+GO_2_BACK = {**GO_BACK, "right": {"Y3": "RightPaddle1", "M1": "LeftStickTouch", "M2": "RightStickTouch", "M3": "RightPaddle2"}}
 GO_S_BACK = {"left": {"Y1": "LeftPaddle1"}, "right": {"Y2": "RightPaddle1"}}
 STEAM_BACK = {"left": {"L4": "LeftPaddle1", "L5": "LeftPaddle2"}, "right": {"R4": "RightPaddle1", "R5": "RightPaddle2"}}     # as Steam calls them
 
@@ -39,7 +42,7 @@ class Gear:
 GO = Gear(GO_BACK, remap=True, hears=True, usb=LENOVO, controls="lenovo", detach=True)
 # Same driver and same messages, but nobody has seen it store jobs in the controllers. So that
 # stays with the original until a report says it works.
-GO_2 = replace(GO, remap=False)
+GO_2 = replace(GO, back=GO_2_BACK, remap=False)
 NONE = Gear()
 OTHER = Gear(STEAM_BACK)
 FAMILIES = {
@@ -68,7 +71,7 @@ def for_picked(gear, s):
     if not gear.controls:
         return gear, True
     if gear is GO:
-        gear = GO_2
+        gear = replace(GO, remap=False)
     return (gear, True) if hw.find_usb(s, gear.usb) else (Gear(gear.back), False)
 
 

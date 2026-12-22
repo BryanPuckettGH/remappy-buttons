@@ -34,6 +34,7 @@ export function toCheck(state: State): Step[] {
 /** Where is it? Only a Legion Go has the names written on the buttons. */
 function where({ can, device }: State, b: string): string {
   const side = can.back.left?.includes(b) ? "left" : "right";
+  if (device.id === "go1" && b === "M3") return C.where.wheel;
   if (device.id === "go1" || device.id === "go2") return b === "M2" || b === "M1" ? C.where.edge : C.where[side];
   const some = can.back[side] ?? [];
   return some.length !== 2 ? C.where[side] : C.where[`${side}${some[0] === b ? "Upper" : "Lower"}`];
@@ -102,6 +103,10 @@ function CheckWindow({ state, closeModal, close, end }: { state: State; closeMod
     setNames((now) => ({ ...now, [b]: is }));
     is === null ? go(at + 1) : right(SEEN_MS);
   };
+  const lost = (b: string) => {
+    setNames(({ [b]: _, ...others }) => others);
+    go(at + 1);
+  };
   /** That way did not work. Is there another one? */
   const no = (part: "buttons" | "shake") => {
     if (busy.current || came) return;
@@ -119,7 +124,7 @@ function CheckWindow({ state, closeModal, close, end }: { state: State; closeMod
     if (asked === null) return;
     if (b === asked) return name(asked, b);
     if (!all.includes(b)) {
-      if (!/^(up|down|left|right)$/.test(b) && calm()) setHint(C.wrong(buttonName(b), asked));      // the arrows only look for an answer here
+      if (!/^(up|down|left|right)$/.test(b) && calm()) setHint(C.wrong(buttonName(b, state.device), asked));      // the arrows only look for an answer here
       return;
     }
     const twice = all.find((x) => x !== asked && names[x] === b);
@@ -176,7 +181,7 @@ function CheckWindow({ state, closeModal, close, end }: { state: State; closeMod
     }
     leave(then);
   };
-  const bad = Object.values(names).includes(null) || Object.values(results).some((r) => !r.ok);
+  const bad = all.some((b) => !names[b] && steps.some((s) => typeof s === "object" && s.ask === b)) || Object.values(results).some((r) => !r.ok);
 
   type Answer = [label: ReactNode, press: () => void, on?: boolean];
   const goBack: Answer[] = at > 0 ? [[C.back, back]] : [];
@@ -184,7 +189,7 @@ function CheckWindow({ state, closeModal, close, end }: { state: State; closeMod
     asked !== null
       ? doubt
         ? { say: C.mixed(doubt, asked), answers: [[C.remember, () => name(asked, doubt), true], [C.again, () => setDoubt(null)]] }
-        : { say: C.press(asked), text: came ? C.came : hint ?? where(state, asked), answers: [...goBack, [C.dead, () => name(asked, null)]] }
+        : { say: C.press(asked), text: came ? C.came : hint ?? where(state, asked), answers: [...goBack, [C.dead, () => name(asked, null)], [C.lost, () => lost(asked)]] }
       : stage === "job"
         ? { say: tries ? C.jobOther : C.job, text: came ? C.came : C.waiting, answers: [...goBack, [C.nothing, () => no("buttons")], [C.skip, () => answer("buttons", null)]] }
         : stage === "levels"
@@ -224,7 +229,7 @@ function CheckWindow({ state, closeModal, close, end }: { state: State; closeMod
             {stage === "shake" && <div className="rb-show"><FaGamepad className={shook === "now" ? "now" : undefined} /></div>}
             {saving ? (
               <div style={{ marginTop: 8 }}>
-                <div className="rb-found">{all.filter((b) => b in names).map((b) => line(b, names[b] !== null, b, names[b] === null ? C.deadIs : names[b] === b ? C.found : C.swapped(names[b]!)))}</div>
+                <div className="rb-found">{(state.can.remap ? all : []).map((b) => line(b, !!names[b], b, !(b in names) ? C.lostIs : names[b] === null ? C.deadIs : names[b] === b ? C.found : C.swapped(names[b]!)))}</div>
                 {(Object.keys(results) as Part[]).map((part) => line(part, results[part]!.ok, C.parts[part], results[part]!.ok ? C.works : part === "levels" ? C.same : C.fails))}
                 <div className="rb-note" style={{ marginTop: 8, fontSize: 13 }}>{bad ? C.badHelp : C.goodHelp}</div>
               </div>

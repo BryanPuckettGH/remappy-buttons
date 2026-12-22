@@ -13,7 +13,7 @@ from . import hw
 
 SIDES = {"left": 0x03, "right": 0x04}
 
-# Back buttons: (controller, code). M1 only works as a mouse button and cannot be changed.
+# Back buttons: (controller, code). M1 is RB, see gear.py.
 BACK = {"Y1": ("left", 0x1C), "Y2": ("left", 0x1D), "Y3": ("right", 0x1E), "M2": ("right", 0x21), "M3": ("right", 0x22)}
 JOBS = {
     "a": 0x12, "b": 0x13, "x": 0x14, "y": 0x15, "lb": 0x16, "lt": 0x17, "rb": 0x18, "rt": 0x19,
