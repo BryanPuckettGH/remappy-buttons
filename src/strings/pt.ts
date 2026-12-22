@@ -8,6 +8,7 @@ export const pt: Strings = {
   close: "Fechar",
   loading: "Um momento ...",
   rival: (name, what) => `${name} também está ligado e controla ${what}. Desligue no Decky, ou os dois vão brigar.`,
+  rivalSystem: (name) => `${name} faz parte do seu sistema e também cuida dos botões traseiros. Dê a função de cada botão em só um dos dois.`,
   rivalWhat: { "back buttons": "os botões traseiros", "back buttons and touchpad": "os botões traseiros e o touchpad", "vibration": "a vibração" },
   status: {
     hint: "Aperte um botão de trás e ele acende aqui.",
@@ -29,7 +30,7 @@ export const pt: Strings = {
     update: "Atualizar o Glowy", noUpdate: "O novo Glowy ainda não está pronto. Tente mais tarde. Até lá, seus botões ficam como estão.",
     waitTitle: "Um momento ...", waitText: "O Glowy está entregando seus botões.", waitLong: "Está demorando mais do que devia. Desligue o console e ligue de novo.",
     cameTitle: "Seus botões agora estão aqui", cameText: (what) => `Do Glowy veio: ${what}. As luzes e os vídeos de início continuam no Glowy.`, ok: "Entendi",
-    buttons: (n) => (n === 1 ? "1 botão traseiro" : `${n} botões traseiros`), games: (n) => (n === 1 ? "1 jogo com botões próprios" : `${n} jogos com botões próprios`), pad: "vibração e touchpad",
+    buttons: (n) => (n === 1 ? "1 botão traseiro" : `${n} botões traseiros`), games: (n) => (n === 1 ? "1 jogo com botões próprios" : `${n} jogos com botões próprios`),
   },
   games: {
     title: "Jogos com botões próprios",

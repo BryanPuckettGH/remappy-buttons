@@ -2,12 +2,12 @@
 import { Focusable } from "@decky/ui";
 import { useEffect, useState } from "react";
 import { FaHandshake, FaHourglassHalf } from "react-icons/fa";
-import { api, type State } from "./api";
+import { api, vibrates, type Can, type State } from "./api";
 import { T } from "./strings";
 import { Press, Row, type Act } from "./ui";
 import { explain, install } from "./update";
 
-const H = T.handover;
+const H = T.handover, P = T.advanced.parts;
 const LONG_MS = 60_000;
 
 /** While the buttons are still Glowy's. */
@@ -48,9 +48,9 @@ export function Handover({ state, act }: { state: State; act: Act }) {
 }
 
 /** Once, when they have arrived. */
-export function Came({ came, refresh }: { came: State["came"]; refresh: () => void }) {
+export function Came({ came, can, refresh }: { came: State["came"]; can: Can; refresh: () => void }) {
   if (!came) return null;
-  const what = [came.buttons && H.buttons(came.buttons), came.games && H.games(came.games), came.pad && H.pad].filter(Boolean).join(T.advanced.comma);
+  const what = [came.buttons && H.buttons(came.buttons), came.games && H.games(came.games), ...(came.pad ? [vibrates(can) && P.vibration, can.controls.includes("touchpad") && P.touchpad] : [])].filter(Boolean).join(T.advanced.comma);
   return (
     <Row>
       <div className="rb-first">

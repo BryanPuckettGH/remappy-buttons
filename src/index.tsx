@@ -77,14 +77,14 @@ function Content() {
       <PanelSection>
         <KidBanner state={state} refresh={again} />
         {update.available && !kid.locked && update.ui}
-        {state.rivals.map((r) => (
-          <Note key={r.name} warn>{T.rival(r.name, T.rivalWhat[r.controls] ?? r.controls)}</Note>
+        {(can.remap || can.controls.length > 0) && state.rivals.map((r) => (
+          <Note key={r.name} warn>{r.name === "Handheld Daemon" ? T.rivalSystem(r.name) : T.rival(r.name, T.rivalWhat[r.controls] ?? r.controls)}</Note>
         ))}
         <Row>
           <Hero state={state} />
         </Row>
-        {!mine && <Handover state={state} act={act} />}
-        <Came came={mine ? state.came : null} refresh={again} />
+        {!mine && state.supported && !can.steam && <Handover state={state} act={act} />}
+        <Came came={mine ? state.came : null} can={can} refresh={again} />
         {state.supported && device.fits ? <FirstOne state={state} /> : <Unknown picked={device.by_hand ? device.name : null} pick={() => void act(async () => openPick(state, again))} />}
         <div className={locked}>
           {mine && can.remap && <BackButtons state={state} act={act} show={setWantGame} />}

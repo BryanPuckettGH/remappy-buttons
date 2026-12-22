@@ -52,7 +52,7 @@ curl -fL https://raw.githubusercontent.com/BryanPuckettGH/remappy-buttons/main/i
 
 **Updates** show up at the top of the panel as an **Update** button. It opens a window with your version, the new one and what changed. Your settings are kept.
 
-**The first time you open it,** a window says which handheld it found, and where to find what. Is it the wrong one, or none? Pick yours from the list, also later under **Advanced**. The app still uses only what it really finds on the device, so a wrong pick breaks nothing, and **Automatic** takes you back. If one of our other apps already asked, this one does not ask again.
+**The first time you open it,** a window says which handheld it found, and where to find what. Is it the wrong one, or none? Pick yours from the list, also later under **Advanced**. The app still uses only what it really finds on the device, so a wrong pick breaks nothing, and **Let the app find out** takes you back. If one of our other apps already asked, this one does not ask again.
 
 **A short check** comes next, if you like. You press a button on the back, and the handheld shakes once. The app asks what works. If something did not, it tries a second way where one is known, and remembers what works on yours. If nothing helps, it offers you a report. Afterwards everything is as it was.
 

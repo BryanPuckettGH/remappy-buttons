@@ -144,6 +144,7 @@ class Plugin:
             await self._stop()
             await self._start()
             self.game = game
+            await self._apply_buttons()        # the panel asks at once which back buttons there are
 
     def _other_choice(self):
         """Is it another handheld than at the start? Also when controllers turned up that a pick was waiting for."""
@@ -156,9 +157,9 @@ class Plugin:
         if not await asyncio.to_thread(self.picked.put, id_):
             return False
         self._event("picked", handheld=id_)
-        self.settings["check"] = {}
-        self._save()
         if self._other_choice():
+            self.settings["check"] = {}
+            self._save()
             await self._start_over()
         return True
 
@@ -394,6 +395,8 @@ class Plugin:
             for name, value in list(self.settings["pad"].items()):
                 if name in now and (now[name] != value or name in self.controls.doubt):
                     await self._control(name, value)
+        if not self.pad:
+            await self.read_pad()
 
     async def _pad_back(self):
         async with self.pad_lock:
@@ -461,11 +464,18 @@ class Plugin:
 
     @parents_only(False)
     @ours_only(False)
-    async def set_button(self, button: str, job=None, scope="all"):
+    async def set_button(self, button: str, job=None, scope="all", appid=None):
+        """`appid`: the game that was meant. It may have ended while its owner was still choosing."""
         can = self._can()
         if not any(button in some for some in can["back"].values()) or job is not None and job not in JOBS and not (can["more_jobs"] and job in MORE):
             return False
-        own = self._edit(scope)
+        if scope == "game" and appid is not None and str(appid) != self._appid():
+            game = self.settings["games"].get(str(appid))
+            if game is None:
+                return False
+            own = game["buttons"]
+        else:
+            own = self._edit(scope)
         own.pop(button, None)
         if job:
             own[button] = job
@@ -513,7 +523,7 @@ class Plugin:
 
     async def set_running_game(self, appid=None, name=None):
         self.game = {"appid": appid, "name": name}
-        self._event("game", appid=appid)
+        self._event("game", running=appid is not None, own=self._own() is not None)       # a report names no games
         await self._apply_buttons()
         return True
 
@@ -527,7 +537,7 @@ class Plugin:
         await self._pad_back()
         await self.read_pad()
         self._event("put_back")
-        return self.buttons_ok and not self.settings["originals"]
+        return self.buttons_ok and not any(name in self.controls.all for name in self.settings["originals"])
 
     # ------------------------------------------------------------ the short check, see check.py
     def _checked(self):
@@ -678,12 +688,16 @@ class Plugin:
 
     # ------------------------------------------------------------ the report
     async def close_phone(self):
+        self.shared = None
         await self.phone.close()
         return True
 
     async def share_report(self):
         """The file on the desktop, and an address where a phone can read it."""
+        self.shared = mine = object()
         path, text = await self._report()
+        if self.shared is not mine:                # the window was closed meanwhile
+            return {"path": path, "url": None}
         return {"path": path, "url": await self.phone.open(functools.partial(pages.report, self.device["name"], text)) if path else None}
 
     async def _report(self):

@@ -49,7 +49,7 @@ function ScopeChoice({ state, show, act }: { state: State; show: (game: boolean)
     <>
       <Row>
         <Tabs list={[["all", T.scope.all], ["game", <span className="rb-clip">{name}</span>]]} now={state.scope} pick={(s) => show(s === "game")} />
-        {game && <div className="rb-note">{state.own ? T.scope.own(name) : T.scope.follows(name)}</div>}
+        {game && <div className="rb-note" style={{ paddingBottom: 6 }}>{state.own ? T.scope.own(name) : T.scope.follows(name)}</div>}
       </Row>
       {game && state.own && (
         <Row>
@@ -65,7 +65,7 @@ export function BackButtons({ state, act, show }: { state: State; act: Act; show
   const open = (button: string) =>
     void act(async () => {
       const use = (job: string | null) => void act(async () => {
-        await api.setButton(button, job, state.scope);     // a missing answer is shown below, not here
+        await api.setButton(button, job, state.scope, state.game.appid);     // a missing answer is shown below, not here
       });
       const modal: { Close: () => void } = showModal(
         <JobModal button={button} now={state.buttons[button]} more={can.more_jobs} close={() => modal.Close()} use={use} />, window, { strTitle: B.pick(button) });

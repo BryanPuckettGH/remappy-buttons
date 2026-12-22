@@ -11,6 +11,7 @@ export const fr: Strings = {
   close: "Fermer",
   loading: "Un instant ...",
   rival: (name, what) => `${name} est aussi activé et contrôle ${what}. Désactive-le dans Decky, sinon les deux vont se gêner.`,
+  rivalSystem: (name) => `${name} fait partie de ton système et s'occupe aussi des boutons arrière. Donne son rôle à chaque bouton dans un seul des deux.`,
   rivalWhat: { "back buttons": "les boutons arrière", "back buttons and touchpad": "les boutons arrière et le pavé tactile", "vibration": "la vibration" },
   status: {
     hint: "Appuie sur un bouton au dos et il s'allume ici.",
@@ -32,7 +33,7 @@ export const fr: Strings = {
     update: "Mettre Glowy à jour", noUpdate: "Le nouveau Glowy n'est pas encore prêt. Réessaie plus tard. D'ici là, tes boutons restent comme ils sont.",
     waitTitle: "Un instant ...", waitText: "Glowy est en train de passer tes boutons.", waitLong: "C'est plus long que prévu. Éteins la console et rallume-la.",
     cameTitle: "Tes boutons sont ici maintenant", cameText: (what) => `Venus de Glowy : ${what}. Les lumières et les vidéos de démarrage restent dans Glowy.`, ok: "Compris",
-    buttons: (n) => (n === 1 ? "1 bouton arrière" : `${n} boutons arrière`), games: (n) => (n === 1 ? "1 jeu avec ses propres boutons" : `${n} jeux avec leurs propres boutons`), pad: "vibration et pavé tactile",
+    buttons: (n) => (n === 1 ? "1 bouton arrière" : `${n} boutons arrière`), games: (n) => (n === 1 ? "1 jeu avec ses propres boutons" : `${n} jeux avec leurs propres boutons`),
   },
   games: {
     title: "Jeux avec leurs propres boutons",
@@ -223,7 +224,7 @@ export const fr: Strings = {
     forgot: (steamy) => `Code PIN oublié ? Demande à un adulte de désinstaller ${steamy} dans les réglages de Decky, puis de la réinstaller. Les réglages enregistrés pourront être repris ensuite.`,
   },
   backup: {
-    title: "Enregistrer et reprendre des réglages", open: "Enregistrer les réglages",
+    title: "Enregistrer et reprendre des réglages", open: "Enregistrer ou reprendre",
     openHelp: "Garde tous tes choix dans un fichier, même si tu enlèves l'application",
     save: "Enregistrer ce que tu as maintenant", name: "Nom", defaultName: "Mes réglages",
     device: "Cette console", deviceHelp: "Dans un dossier sur le bureau", driveHelp: "Carte SD ou clé USB",

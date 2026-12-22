@@ -1,7 +1,7 @@
 import { ConfirmModal, Navigation, showModal } from "@decky/ui";
 import type { ReactNode } from "react";
 import { FaGamepad, FaGithub, FaPlug, FaWaveSquare } from "react-icons/fa";
-import type { Other, State } from "./api";
+import { vibrates, type Other, type State } from "./api";
 import { CoffeeCard } from "./coffee";
 import { GlowyLogo, RemappyLogo, SteamyLogo } from "./logo";
 import { T } from "./strings";
@@ -69,8 +69,8 @@ function AboutModal({ state, closeModal, close }: { state: State; closeModal?: (
             <div key={id} className="rb-about-point">
               <span>{ICONS[id]}</span>
               <div>
-                {A.points[id][0]}
-                <small>{A.points[id][1]}</small>
+                {id === "controls" ? T.pad.title(vibrates(can), can.controls.includes("touchpad")) : A.points[id][0]}
+                <small>{id === "controls" ? T.handheld.controls : A.points[id][1]}</small>
               </div>
             </div>
           ))}

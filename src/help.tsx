@@ -62,7 +62,7 @@ export function FirstOne({ state }: { state: State }) {
   const { can, device } = state;
   const key = SEEN + device.id;
   const [seen, setSeen] = useState(() => localStorage.getItem(key) !== null);
-  if (device.tested || device.by_hand || seen || !device.name || !(can.remap || can.controls.length)) return null;
+  if (device.by_hand || seen || !device.name || !(can.remap || can.controls.length)) return null;
   const done = () => {
     localStorage.setItem(key, "1");
     setSeen(true);

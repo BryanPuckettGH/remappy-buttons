@@ -35,9 +35,9 @@ REPORT = """<h1>[thanks]</h1>
 <p>[sees]</p>
 <ol><li>[step1]</li><li>[step2]</li><li>[step3]</li></ol>
 <button id="b">[copy]</button><div id="say" role="status"></div>
-<textarea id="t" readonly aria-label="[report]">TEXT</textarea></main><script>
+<textarea id="report" readonly aria-label="[report]">TEXT</textarea></main><script>
 const $=i=>document.getElementById(i),words=SAY;
-$("b").onclick=()=>{const t=$("t");t.focus();t.select();t.setSelectionRange(0,t.value.length);let ok=false;
+$("b").onclick=()=>{const t=$("report");t.focus();t.select();t.setSelectionRange(0,t.value.length);let ok=false;
 try{ok=document.execCommand("copy")}catch{}
 $("say").textContent=ok?words.copied:words.by_hand;
 if(ok)setTimeout(()=>window.open("FORM","_blank")||(location.href="FORM"),700)};

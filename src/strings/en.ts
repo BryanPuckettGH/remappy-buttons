@@ -8,6 +8,7 @@ export const en = {
   loading: "One moment ...",
 
   rival: (name: string, what: string) => `${name} is also on and controls ${what}. Turn it off in Decky, or the two will fight.`,
+  rivalSystem: (name: string) => `${name} is a part of your system and looks after the back buttons too. Give each button its job in only one of the two.`,
   rivalWhat: { "back buttons": "back buttons", "back buttons and touchpad": "back buttons and touchpad", "vibration": "vibration" } as Record<string, string>,
   status: {
     hint: "Press a button on the back and it lights up here.",
@@ -30,7 +31,7 @@ export const en = {
     update: "Update Glowy", noUpdate: "The new Glowy is not ready yet. Try again later. Until then your buttons stay as they are.",
     waitTitle: "One moment ...", waitText: "Glowy is handing over your buttons.", waitLong: "This is taking longer than it should. Turn the handheld off and on again.",
     cameTitle: "Your buttons are here now", cameText: (what: string) => `From Glowy came: ${what}. Glowy keeps your lights and startup movies.`, ok: "Got it",
-    buttons: (n: number) => (n === 1 ? "1 back button" : `${n} back buttons`), games: (n: number) => (n === 1 ? "1 game with its own buttons" : `${n} games with their own buttons`), pad: "vibration and touchpad",
+    buttons: (n: number) => (n === 1 ? "1 back button" : `${n} back buttons`), games: (n: number) => (n === 1 ? "1 game with its own buttons" : `${n} games with their own buttons`),
   },
   games: {
     title: "Games with their own buttons",

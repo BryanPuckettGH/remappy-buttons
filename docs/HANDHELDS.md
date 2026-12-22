@@ -6,7 +6,7 @@ The app looks up which handheld it is on, and shows only what that one can do. O
 
 ## Which one is it?
 
-The name that the maker wrote into the device says it. If that name is missing or was changed, you can pick yours by hand, in the welcome window or under **Advanced**. **Automatic** goes back.
+The name that the maker wrote into the device says it. If that name is missing or was changed, you can pick yours by hand, in the welcome window or under **Advanced**. **Let the app find out** goes back.
 
 A wrong pick does no harm. The app opens only what it also finds: the controllers of that handheld, and the back buttons that SteamOS itself reports. An original Legion Go that was picked by hand is treated like a Legion Go 2: the direct commands stay with one that says itself what it is. The pick counts for Steamy Power and Glowy Lights too, and stays when the app is updated.
 
@@ -35,7 +35,7 @@ For the back buttons, each gets the job of pressing the left stick for a moment,
 | Zotac Zone, GPD, AYANEO, AYN Loki | Some models | | | | |
 | Steam Deck | Steam does it | | | | |
 
-Backups and the report are there on every handheld, also on those that are not in this list.
+The report is there on every handheld, also on those that are not in this list.
 
 ## Good to know
 

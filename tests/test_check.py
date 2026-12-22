@@ -26,7 +26,8 @@ def test_a_way_counts_only_where_it_was_seen(app):
         assert await p.check_answer("shake", True, "steam") and not await p.check_answer("lights", True)
         assert p.settings["check"] == {"on": "83E1", "shake": {"ok": True, "way": "steam"}}
         assert (await p.get_state())["check"] == {"shake": True}
-        assert await p.pick_handheld("go1") and p.settings["check"] == {}
+        assert await p.pick_handheld(None) and p.settings["check"]             # nothing changed, so nothing is forgotten
+        assert await p.pick_handheld("go2") and p.settings["check"] == {}
     run(app, job)
 
 

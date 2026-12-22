@@ -299,11 +299,11 @@ def test_report_has_no_personal_data(app):
     _, s = app
 
     async def job(p):
-        await p.set_running_game(42, "Secret Game")
+        await p.set_running_game(1145360, "Secret Game")
         await p.set_button("Y1", "a", "game")
         return (await p._report())[1]
     text = run(app, job)
-    assert "83E1" in text and str(s.home) not in text and "Secret" not in text and "Glowy" not in text
+    assert "83E1" in text and str(s.home) not in text and "Secret" not in text and "1145360" not in text and "Glowy" not in text
 
 
 # ---------------------------------------------------------------- backups, damaged settings
@@ -426,3 +426,40 @@ def test_every_change_is_locked_by_kid_mode(app):
     free = {"unlock", "lock", "read_news", "get_state", "get_frame", "get_makers", "read_pad", "set_running_game", "check_heard", "check_end", "welcomed",
             "get_backups", "save_backup", "connect_controllers", "on_resume", "check_update", "close_phone", "share_report"}
     assert {name for marks, name in changes if "parents_only" not in marks} == free
+
+
+def test_a_game_that_ends_while_its_owner_is_choosing(app):
+    async def job(p):
+        await p.set_button("Y1", "b")
+        for appid in (42, 43):
+            await p.set_running_game(appid, "Hades")
+            if appid == 42:
+                await p.set_button("Y2", "x", "game", appid)
+        await p.set_running_game(None)
+        assert await p.set_button("Y1", "a", "game", 42) and not await p.set_button("Y1", "a", "game", 43)
+        assert p.settings["buttons"] == {"Y1": "b"} and p.settings["games"]["42"]["buttons"] == {"Y1": "a", "Y2": "x"} and "43" not in p.settings["games"]
+    run(app, job)
+
+
+def test_a_report_nobody_waits_for_is_not_shown(app):
+    async def job(p):
+        writing = asyncio.ensure_future(p.share_report())
+        await asyncio.sleep(0)
+        await p.close_phone()
+        assert (await writing)["url"] is None and p.phone.server is None
+    run(app, job)
+
+
+def test_no_id_twice_on_the_phone_page():
+    from remappy import pages
+    page = pages.report("Legion Go", "text")
+    ids = re.findall(r'\bid="([^"]+)"', page if isinstance(page, str) else page.decode())
+    assert len(ids) == len(set(ids)) and "report" in ids
+
+
+def test_put_back_does_not_wait_for_another_handheld(app):
+    async def job(p):
+        p.settings["originals"]["strength"] = "100 100"         # a drive that was in a ROG Ally before
+        assert await p.put_back() and p.settings["originals"] == {"strength": "100 100"}
+        assert (await p.get_state())["pad"]                       # read without being asked
+    run(app, job)

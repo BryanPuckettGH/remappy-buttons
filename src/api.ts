@@ -80,7 +80,7 @@ export type Backup = { place: string; name: string; saved_at: number; fits: bool
 export const api = {
   getState: callable<[scope: Scope], State>("get_state"),
   getFrame: callable<[], Frame>("get_frame"),
-  setButton: callable<[button: string, job: string | null, scope: Scope], boolean>("set_button"),
+  setButton: callable<[button: string, job: string | null, scope: Scope, appid: number | null], boolean>("set_button"),
   forgetGame: callable<[appid: string], boolean>("forget_game"),
   setReconnect: callable<[on: boolean], boolean>("set_reconnect"),
   connectControllers: callable<[], boolean>("connect_controllers"),

@@ -8,6 +8,7 @@ export const zh: Strings = {
   close: "关闭",
   loading: "请稍候 ...",
   rival: (name, what) => `${name} 也开着，并且在控制${what}。请在 Decky 里关掉它，否则两者会冲突。`,
+  rivalSystem: (name) => `${name} 是系统的一部分，也在管背键。每个按键的功能只在其中一个里设置。`,
   rivalWhat: { "back buttons": "背键", "back buttons and touchpad": "背键和触摸板", "vibration": "震动" },
   status: {
     hint: "按一下背面的按键，它会在这里亮起来。",
@@ -29,7 +30,7 @@ export const zh: Strings = {
     update: "更新 Glowy", noUpdate: "新的 Glowy 还没有准备好，请以后再试。在那之前，你的按键保持不变。",
     waitTitle: "请稍等……", waitText: "Glowy 正在把你的按键交过来。", waitLong: "花的时间比平常长。请把掌机关机再开机。",
     cameTitle: "你的按键现在在这里", cameText: (what) => `从 Glowy 搬来了：${what}。灯光和开机动画还在 Glowy 里。`, ok: "知道了",
-    buttons: (n) => `${n} 个背键`, games: (n) => `${n} 个有自己按键的游戏`, pad: "震动和触摸板",
+    buttons: (n) => `${n} 个背键`, games: (n) => `${n} 个有自己按键的游戏`,
   },
   games: {
     title: "有自己按键的游戏",

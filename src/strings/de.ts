@@ -8,6 +8,7 @@ export const de: Strings = {
   close: "Schließen",
   loading: "Einen Moment ...",
   rival: (name, what) => `${name} ist auch an und steuert ${what}. Schalte es in Decky aus, sonst kommen sich die beiden in die Quere.`,
+  rivalSystem: (name) => `${name} gehört zu deinem System und kümmert sich auch um die Rücktasten. Gib jeder Taste ihre Aufgabe nur in einem von beiden.`,
   rivalWhat: { "back buttons": "die Rücktasten", "back buttons and touchpad": "die Rücktasten und das Touchpad", "vibration": "die Vibration" },
   status: {
     hint: "Drück eine Taste auf der Rückseite, dann leuchtet sie hier auf.",
@@ -29,7 +30,7 @@ export const de: Strings = {
     update: "Glowy aktualisieren", noUpdate: "Das neue Glowy ist noch nicht fertig. Versuch es später noch einmal. Bis dahin bleiben deine Tasten, wie sie sind.",
     waitTitle: "Einen Moment ...", waitText: "Glowy übergibt gerade deine Tasten.", waitLong: "Das dauert länger, als es sollte. Schalte das Gerät aus und wieder ein.",
     cameTitle: "Deine Tasten sind jetzt hier", cameText: (what) => `Von Glowy kam mit: ${what}. Lichter und Startvideos bleiben bei Glowy.`, ok: "Alles klar",
-    buttons: (n) => (n === 1 ? "1 Rücktaste" : `${n} Rücktasten`), games: (n) => (n === 1 ? "1 Spiel mit eigenen Tasten" : `${n} Spiele mit eigenen Tasten`), pad: "Vibration und Touchpad",
+    buttons: (n) => (n === 1 ? "1 Rücktaste" : `${n} Rücktasten`), games: (n) => (n === 1 ? "1 Spiel mit eigenen Tasten" : `${n} Spiele mit eigenen Tasten`),
   },
   games: {
     title: "Spiele mit eigenen Tasten",
@@ -220,7 +221,7 @@ export const de: Strings = {
     forgot: (steamy) => `PIN vergessen? Bitte einen Erwachsenen, ${steamy} in den Einstellungen von Decky zu entfernen und neu zu installieren. Gespeicherte Einstellungen lassen sich danach zurückholen.`,
   },
   backup: {
-    title: "Einstellungen sichern und zurückholen", open: "Einstellungen sichern",
+    title: "Einstellungen sichern und zurückholen", open: "Sichern oder zurückholen",
     openHelp: "Legt alles, was du gewählt hast, in eine Datei, auch für den Fall, dass du die App entfernst",
     save: "Sichere, was du jetzt hast", name: "Name", defaultName: "Meine Einstellungen",
     device: "Dieses Gerät", deviceHelp: "In einem Ordner auf dem Desktop", driveHelp: "SD-Karte oder USB-Stick",
