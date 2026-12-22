@@ -74,7 +74,8 @@ export type State = {
 };
 export type Download = { error: string } | { error?: undefined; name: string; path: string; version: string; hash: string; again: boolean };
 export type Place = { id: string; name: string; path: string };
-export type Backup = { place: string; name: string; saved_at: number; fits: boolean };
+/** `glowy`: saved in Glowy, while the buttons were a part of it. Those can only be read here. */
+export type Backup = { place: string; name: string; saved_at: number; fits: boolean; glowy: boolean };
 
 export const api = {
   getState: callable<[scope: Scope], State>("get_state"),
@@ -93,7 +94,7 @@ export const api = {
   downloadApp: callable<[who: Other | null], Download>("download_app"),
   getBackups: callable<[], { places: Place[]; list: Backup[] }>("get_backups"),
   saveBackup: callable<[place: string, name: string], string | null>("save_backup"),
-  restoreBackup: callable<[place: string, name: string], boolean>("restore_backup"),
+  restoreBackup: callable<[place: string, name: string, glowy: boolean], boolean>("restore_backup"),
   deleteBackup: callable<[place: string, name: string], boolean>("delete_backup"),
   kidUnlock: callable<[pin: string], Kid & { how: "open" | "wrong" | "wait" }>("unlock"),
   kidLock: callable<[], boolean>("lock"),

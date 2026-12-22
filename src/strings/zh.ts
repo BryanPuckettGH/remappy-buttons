@@ -59,7 +59,6 @@ export const zh: Strings = {
       ["右摇杆", [["r3", "按下"], ["rs_up", "上"], ["rs_down", "下"], ["rs_left", "左"], ["rs_right", "右"]]],
       ["Steam", [["steam", "Steam 菜单"], ["quick", "快捷菜单"], ["picture", "截图"]]],
     ],
-    own: (game) => `只用于 ${game}。`,
   },
   pad: {
     title: (vibration, touchpad) => (vibration && touchpad ? "震动和触摸板" : vibration ? "震动" : "触摸板"),

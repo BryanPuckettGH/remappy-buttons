@@ -262,3 +262,27 @@ def test_what_was_chosen_here_counts_more():
     s = cfg.clean({"buttons": {"Y1": "x"}, "games": {"42": {"name": "Hades", "buttons": {}}}})
     takeover.take(s, CHOICES)
     assert s["buttons"] == {"Y1": "x", "M3": "steam"} and s["games"]["42"]["buttons"] == {} and s["pad"] == {"rumble": "low"}
+
+
+def test_buttons_in_backups_that_glowy_made(app):
+    """They can be used here, and only read. Those with nothing but lights in them are not shown."""
+    _, s = app
+
+    def saved(folder, name, **settings):
+        file = s.home / "Desktop" / f"{folder} backups" / f"{name}.json"
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(json.dumps({"app": folder, "model": "83E1", "version": "1.9.1", "saved_at": 5, "settings": settings}))
+        return file
+    (s.home / "Desktop").mkdir(exist_ok=True)
+    old = saved("Glowy Legion", "Summer", **{k: CHOICES[k] for k in ("lights", "buttons", "pad", "games", "movie")})
+    saved("Glowy Lights", "Only lights", lights={"mode": "look"}, buttons={}, games={"43": CHOICES["games"]["43"]}, pad={"sleep_dark": "true"})
+
+    async def job(p):
+        assert await p.save_backup("device", "Mine") == "Mine"
+        assert [(b["name"], b["glowy"]) for b in (await p.get_backups())["list"]] == [("Mine", False), ("Summer", True)]
+        assert not await p.restore_backup("device", "Summer") and await p.restore_backup("device", "Summer", True)
+        st = await p.get_state()
+        assert st["buttons"] == CHOICES["buttons"] and st["handover"] == "mine" and [g["name"] for g in st["games"]] == ["Hades"]
+        assert s.read(f"{HID}/rumble_intensity") == "low" and "sleep_dark" not in p.settings["pad"]
+        assert not await p.delete_backup("device", "Summer") and old.exists()
+    run(app, job)

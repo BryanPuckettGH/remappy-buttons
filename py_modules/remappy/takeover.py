@@ -42,6 +42,12 @@ def choices(theirs):
     return {k: s[k] for k in ("buttons", "games", "pad", "originals", "touched", "held", "reconnect", "check")}
 
 
+def holds(theirs):
+    """Is there anything for this app in it? Asked about Glowy's saved settings."""
+    got = choices(theirs or {})
+    return bool(got["buttons"] or got["games"] or got["pad"])
+
+
 def take(s, theirs):
     """Puts Glowy's choices into `s`. What was already chosen here counts more."""
     new = choices(theirs)

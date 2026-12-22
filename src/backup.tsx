@@ -7,7 +7,7 @@ import { Styles } from "./styles";
 import { Card, Press } from "./ui";
 
 const B = T.backup;
-const same = (a: Backup | null, b: Backup) => a?.place === b.place && a.name === b.name;
+const same = (a: Backup | null, b: Backup) => a?.place === b.place && a.name === b.name && a.glowy === b.glowy;
 
 /** Steam hands `closeModal` to whatever is shown in a pop-up; `close` is ours, in case it does not. */
 function BackupModal({ locked, closeModal, close, done }: { locked: boolean; closeModal?: () => void; close: () => void; done: () => void }) {
@@ -84,22 +84,22 @@ function BackupModal({ locked, closeModal, close, done }: { locked: boolean; clo
         <div className="rb-group">{B.list}</div>
         <div className="rb-note" style={{ margin: "8px 0" }}>{backups?.length === 0 ? B.none : locked ? B.locked : B.restoreHelp}</div>
         {backups?.map((b) => (
-          <div key={`${b.place}/${b.name}`} style={{ marginBottom: 8 }}>
+          <div key={`${b.place}/${b.name}/${b.glowy}`} style={{ marginBottom: 8 }}>
             <Card
               on={same(picked, b)}
               icon={<FaSave />}
               title={b.name}
-              text={`${placeName(b.place)}, ${b.saved_at ? new Date(b.saved_at * 1000).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "?"}${b.fits ? "" : `. ${B.otherModel}`}`}
+              text={`${b.glowy ? `${T.sisters.glowy.name}, ` : ""}${placeName(b.place)}, ${b.saved_at ? new Date(b.saved_at * 1000).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "?"}${b.fits ? "" : `. ${B.otherModel}`}`}
               pick={() => pick(b)}
             />
             {same(picked, b) && !locked && (
               <Focusable className="rb-buttons" flow-children="row">
                 {b.fits && (
-                  <Press on onPress={() => void run(api.restoreBackup(b.place, b.name), () => B.restored(b.name), B.failed)}>
+                  <Press on onPress={() => void run(api.restoreBackup(b.place, b.name, b.glowy), () => B.restored(b.name), B.failed)}>
                     {B.restore}
                   </Press>
                 )}
-                <Press onPress={() => remove(b)}>{sure ? B.sure : B.delete}</Press>
+                {!b.glowy && <Press onPress={() => remove(b)}>{sure ? B.sure : B.delete}</Press>}
               </Focusable>
             )}
           </div>

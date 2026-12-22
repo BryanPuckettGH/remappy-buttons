@@ -130,6 +130,7 @@ const CSS = `
 .rb-title { margin-top: 2px; font-size: 15px; font-weight: 700; }
 .rb-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0; }
 .rb-side { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.rb-side .rb-metric-label { font-size: 12px; letter-spacing: 0; text-transform: none; white-space: nowrap; }
 .rb-tile { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 5px 8px; box-sizing: border-box; border-radius: 10px; background: ${CARD_BG}; border: 1px solid ${CARD_BORDER}; font-size: 12.5px; font-weight: 600; line-height: 1.2; color: ${TEXT_DIM}; }
 .rb-tile > span:last-child { min-width: 0; overflow-wrap: anywhere; }
 .rb-tile .rb-key { flex: none; color: #fff; }

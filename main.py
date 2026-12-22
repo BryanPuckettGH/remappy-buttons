@@ -90,6 +90,7 @@ class Plugin:
         self.sender = Pad(self.s, decky.logger.warning)
         self.kid = KidMode(os.path.join(decky.DECKY_HOME, "settings"))
         self.backups = Backups(update.OURS.name, self.info["model"], HOME)
+        self.glowy_backups = Backups(takeover.GLOWY[0], self.info["model"], HOME, old=takeover.GLOWY[1])      # some hold buttons too
         self.phone = Phone(decky.logger.info)
         self.cells = Cells(self.s, decky.logger.info)
         self.seen_at = -1e9
@@ -597,7 +598,12 @@ class Plugin:
 
     # ------------------------------------------------------------ backups
     async def get_backups(self):
-        return {"places": await asyncio.to_thread(self.backups.places), "list": await asyncio.to_thread(self.backups.list)}
+        return {"places": await asyncio.to_thread(self.backups.places), "list": await asyncio.to_thread(self._saved)}
+
+    def _saved(self):
+        """What was saved here, and in Glowy while the buttons were a part of it. `glowy`: only to be read."""
+        theirs = [b for b in self.glowy_backups.list() if b["fits"] and takeover.holds(self.glowy_backups.load(b["place"], b["name"]))]
+        return sorted([{**b, "glowy": False} for b in self.backups.list()] + [{**b, "glowy": True} for b in theirs], key=lambda b: -b["saved_at"])
 
     async def save_backup(self, place: str, name: str):
         s = {k: v for k, v in self.settings.items() if k not in cfg.THIS_DEVICE}
@@ -607,12 +613,12 @@ class Plugin:
 
     @parents_only(False)
     @ours_only(False)
-    async def restore_backup(self, place: str, name: str):
-        raw = await asyncio.to_thread(self.backups.load, place, name)
+    async def restore_backup(self, place: str, name: str, glowy: bool = False):
+        raw = await asyncio.to_thread((self.glowy_backups if glowy else self.backups).load, place, name)
         if raw is None:
             return False
         await self._pad_back()
-        self.settings = {**cfg.clean(raw), **{k: self.settings[k] for k in cfg.THIS_DEVICE}}
+        self.settings = {**cfg.clean(takeover.choices(raw) if glowy else raw), **{k: self.settings[k] for k in cfg.THIS_DEVICE}}
         self._save()
         await self._everything_again()
         await self.read_pad()

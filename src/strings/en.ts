@@ -61,7 +61,6 @@ export const en = {
       ["Right stick", [["r3", "Click"], ["rs_up", "Up"], ["rs_down", "Down"], ["rs_left", "Left"], ["rs_right", "Right"]]],
       ["Steam", [["steam", "Steam menu"], ["quick", "Quick menu"], ["picture", "Screenshot"]]],
     ] as [string, [string, string][]][],
-    own: (game: string) => `Only for ${game}.`,
   },
   pad: {
     title: (vibration: boolean, touchpad: boolean): string => (vibration && touchpad ? "Vibration and touchpad" : vibration ? "Vibration" : "Touchpad"),

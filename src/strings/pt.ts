@@ -59,7 +59,6 @@ export const pt: Strings = {
       ["Analógico direito", [["r3", "Clique"], ["rs_up", "Cima"], ["rs_down", "Baixo"], ["rs_left", "Esquerda"], ["rs_right", "Direita"]]],
       ["Steam", [["steam", "Menu Steam"], ["quick", "Menu rápido"], ["picture", "Captura"]]],
     ],
-    own: (game) => `Só para ${game}.`,
   },
   pad: {
     title: (vibration, touchpad) => (vibration && touchpad ? "Vibração e touchpad" : vibration ? "Vibração" : "Touchpad"),
