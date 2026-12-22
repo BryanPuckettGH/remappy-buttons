@@ -1,0 +1,108 @@
+"""The controllers of the original Legion Go: reading which buttons are pressed, and
+giving the back buttons other jobs.
+
+The remapping commands come from LegionGoRemapper, Copyright (c) 2023 Aarron Lee,
+BSD-3-Clause. Button positions in the report: Handheld Daemon and InputPlumber docs.
+"""
+
+import os
+import threading
+import time
+
+from . import hw
+
+SIDES = {"left": 0x03, "right": 0x04}
+
+# Back buttons: (controller, code). M1 only works as a mouse button and cannot be changed.
+BACK = {"Y1": ("left", 0x1C), "Y2": ("left", 0x1D), "Y3": ("right", 0x1E), "M2": ("right", 0x21), "M3": ("right", 0x22)}
+JOBS = {
+    "a": 0x12, "b": 0x13, "x": 0x14, "y": 0x15, "lb": 0x16, "lt": 0x17, "rb": 0x18, "rt": 0x19,
+    "l3": 0x03, "ls_up": 0x04, "ls_down": 0x05, "ls_left": 0x06, "ls_right": 0x07,
+    "r3": 0x08, "rs_up": 0x09, "rs_down": 0x0A, "rs_left": 0x0B, "rs_right": 0x0C,
+    "up": 0x0D, "down": 0x0E, "left": 0x0F, "right": 0x10, "view": 0x23, "menu": 0x24,
+}
+NORMAL = 0x00
+
+BITS = {18: ("legion_l", "legion_r", "l3", "r3", "up", "down", "left", "right"),
+        19: ("a", "b", "x", "y", "lb", "lt", "rb", "rt"),
+        20: ("Y1", "Y2", "Y3", "M1", "M2", "M3", "view", "menu")}
+REPORT, LAYOUT = 0x04, 0x74
+
+
+def packet(*data):
+    return bytes(data) + bytes([0xCD] * (64 - len(data)))
+
+
+def job_command(button, job):
+    side, code = BACK[button]
+    return packet(0x05, 0x07, 0x6C, 0x02, SIDES[side], code, JOBS.get(job, NORMAL), 0x01)
+
+
+def pressed(report):
+    return {name for byte, names in BITS.items() for bit, name in enumerate(names) if report[byte] >> bit & 1}
+
+
+class Pad:
+    """Used twice: one to listen while the panel is open, one to send."""
+
+    def __init__(self, s, log=None):
+        self.s, self.log = s, log or (lambda msg: None)
+        self.fd = self.node = None
+        self.held = set()
+        self.retry_at = 0.0
+        self.lock = threading.Lock()
+
+    def _open(self, now):
+        if self.fd is not None:
+            return True
+        if now < self.retry_at:
+            return False
+        self.retry_at = now + 3
+        self.node = hw.find_hidraw(self.s)
+        if self.node:
+            try:
+                self.fd = os.open(self.node, os.O_RDWR | os.O_NONBLOCK)
+                return True
+            except OSError as e:
+                self.log(f"controllers: {e}")
+        return False
+
+    def close(self):
+        if self.fd is not None:
+            os.close(self.fd)
+        self.fd = None
+        self.held = set()
+
+    def send(self, command):
+        with self.lock:
+            return self._send(command)
+
+    def _send(self, command):
+        now = time.monotonic()
+        for _ in range(2):
+            if not self._open(now):
+                return False
+            try:
+                return os.write(self.fd, command) == len(command)
+            except OSError as e:
+                self.log(f"controllers: {e}")
+                self.close()
+                self.retry_at = 0
+        return False
+
+    def poll(self):
+        """Reads what happened since the last look."""
+        if not self._open(time.monotonic()):
+            return
+        for _ in range(64):
+            try:
+                r = os.read(self.fd, 64)
+            except BlockingIOError:
+                return
+            except OSError:
+                self.close()
+                return
+            if not r:
+                return
+            if len(r) >= 24 and r[0] == REPORT and r[2] == LAYOUT:
+                self.held = pressed(r)
