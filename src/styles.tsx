@@ -88,7 +88,8 @@ const CSS = `
 .rb-first { margin: 2px 0 8px; padding: 11px 13px 3px; border-radius: 10px; font-size: 12px; line-height: 1.4; background: var(--accent-soft); border: 1px solid var(--accent); }
 .rb-first b { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; font-size: 14px; }
 .rb-first span { display: block; color: rgba(255,255,255,.78); }
-.rb-first .rb-warn { margin-bottom: 8px; color: #ffb86b; }
+.rb-first span:last-child { margin-bottom: 8px; }
+.rb-first .rb-warn { color: #ffb86b; }
 
 /* The drawn handheld at the top */
 .rb-hero { position: relative; margin: 4px 0 8px; border-radius: 14px; background: radial-gradient(120% 90% at 50% 0%, #1b3a2c 0%, #0c1712 70%); border: 1px solid ${CARD_BORDER}; overflow: hidden; }
@@ -99,8 +100,11 @@ const CSS = `
 .rb-screen > div { flex: 1; display: flex; flex-direction: column; gap: 5px; }
 .rb-spot { display: flex; align-items: center; gap: 5px; height: 20px; border-radius: 6px; font-size: 12px; font-weight: 700; }
 .rb-screen .right .rb-spot { flex-direction: row-reverse; }
+.rb-screen .many { gap: 1px; }
 .rb-spot i { display: inline-flex; font-style: normal; white-space: nowrap; }
 .rb-spot .rb-key { min-width: 26px; padding: 3px 0; font-size: 11px; }
+.rb-screen .many .rb-spot { height: 16px; }
+.rb-screen .many .rb-key { padding: 1px 0; font-size: 10px; }
 .rb-spot.held { color: #fff; }
 .rb-spot.held .rb-key { background: #fff; color: #0a2318; box-shadow: 0 0 10px 2px var(--accent); }
 .rb-under { display: flex; align-items: center; gap: 6px; padding: 0 12px 10px; }

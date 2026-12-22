@@ -129,7 +129,7 @@ export const fr: Strings = {
   },
   check: {
     title: "Un petit test", start: "Commencer le test", later: "Plus tard", stop: "Arrêter",
-    about: "Il dure environ une minute. L'application essaie ce que cette console sait faire, et tu dis ce que tu vois et ressens.\n\nEnsuite, tout redevient comme avant, et l'application retient ce qui marche ici.",
+    about: "Il dure environ une minute. L'application essaie ce que cette console sait faire, et tu dis ce qui marche.\n\nEnsuite, tout redevient comme avant, et l'application retient ce qui marche ici.",
     step: (n, of) => `Étape ${n} sur ${of}`, other: "Alors on essaie autrement.",
     yes: "Oui", no: "Non",
     buttons: "Appuie plusieurs fois sur n'importe quel bouton à l'arrière.",

@@ -130,7 +130,7 @@ export const en = {
   },
   check: {
     title: "A short check", start: "Start the check", later: "Later", stop: "Stop",
-    about: "It takes about a minute. The app tries out what this handheld can do, and you say what you see and feel.\n\nAfterwards everything is as it was, and the app remembers what works here.",
+    about: "It takes about a minute. The app tries out what this handheld can do, and you say what works.\n\nAfterwards everything is as it was, and the app remembers what works here.",
     step: (n: number, of: number) => `Step ${n} of ${of}`, other: "Then we try it another way.",
     yes: "Yes", no: "No",
     buttons: "Press any button on the back of the handheld, a few times.",

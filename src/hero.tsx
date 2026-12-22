@@ -47,6 +47,7 @@ export function Hero({ state }: { state: State }) {
   }, []);
   const [x, y, w, h] = shape.screen;
   const { cells } = state.frame;
+  const sides = cells.left || cells.right;
   const shows = state.supported && can.remap;
   const free = Object.keys(state.buttons).length === 0;
   const text = !state.supported ? T.unknown.safe : can.steam ? T.status.deck : !shows ? T.status.none : can.hears || free ? T.status.hint : "";
@@ -70,7 +71,7 @@ export function Hero({ state }: { state: State }) {
         </svg>
         <div className="rb-screen" style={{ left: `${x / 3}%`, width: `${w / 3}%`, top: `${y / 1.16}%`, height: `${h / 1.16}%` }}>
           {shows ? (["left", "right"] as const).map((side) => (
-            <div key={side} className={side}>
+            <div key={side} className={`${side}${(can.back[side]?.length ?? 0) > 3 ? " many" : ""}`}>
               {can.back[side]?.map((b) => (
                 <span key={b} className={`rb-spot${held.includes(b) ? " held" : ""}`}>
                   <span className={`rb-key${state.buttons[b] ? " set" : ""}`}>{b}</span>
@@ -81,11 +82,11 @@ export function Hero({ state }: { state: State }) {
           )) : <b>{device.name ?? T.unknown.nameless}</b>}
         </div>
       </div>
-      {(text || cells.left || cells.right) && (
+      {(text || sides) && (
         <div className="rb-under">
-          {can.detach && <Cell side="left" cell={cells.left} />}
+          {sides && <Cell side="left" cell={cells.left} />}
           <div className="rb-status">{text}</div>
-          {can.detach && <Cell side="right" cell={cells.right} />}
+          {sides && <Cell side="right" cell={cells.right} />}
         </div>
       )}
     </div>

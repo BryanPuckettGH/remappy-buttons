@@ -126,7 +126,7 @@ export const pt: Strings = {
   },
   check: {
     title: "Um teste rápido", start: "Começar o teste", later: "Mais tarde", stop: "Parar",
-    about: "Leva mais ou menos um minuto. O app testa o que este console pode fazer, e você diz o que vê e sente.\n\nDepois tudo volta a ser como antes, e o app lembra o que funciona aqui.",
+    about: "Leva mais ou menos um minuto. O app testa o que este console pode fazer, e você diz o que funciona.\n\nDepois tudo volta a ser como antes, e o app lembra o que funciona aqui.",
     step: (n, of) => `Passo ${n} de ${of}`, other: "Então vamos tentar de outro jeito.",
     yes: "Sim", no: "Não",
     buttons: "Aperte algumas vezes qualquer botão da parte de trás.",
