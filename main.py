@@ -37,7 +37,7 @@ FEEL_S = 0.05           # how often the back buttons are looked at while it is o
 AGAIN_S = (1.5, 4)      # after waking the controllers can go and come back twice within four seconds
 ASK_S = 1               # after InputPlumber was started again
 LATE_S = 7              # those of a ROG Ally come back at any time and give no sign, so once more
-STEAMY, GLOWY = update.APPS["steamy"], update.APPS["glowy"]
+STEAMY = update.APPS["steamy"]
 NO_KID = {"on": False, "locked": False, "open_s": 0, "wait_s": 0, "forgot": False}
 
 
@@ -664,7 +664,8 @@ class Plugin:
             return {"error": "not_found"}
         there = self._installed(app)
         try:
-            return {**await asyncio.to_thread(update.download, RUNTIME, VERSION if who is None else None, there, app=app), "again": there is not None}
+            now = VERSION if who is None else there and self.plugins[there]["marks"].get("version")
+            return {**await asyncio.to_thread(update.download, RUNTIME, now or None, there, app=app), "again": there is not None}
         except update.UpdateError as e:
             self._event("download_failed", app=who, why=str(e))
             return {"error": str(e)}

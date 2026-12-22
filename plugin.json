@@ -1,0 +1,22 @@
+{
+  "name": "Remappy Buttons",
+  "author": "Bryan Puckett",
+  "flags": [
+    "root"
+  ],
+  "api_version": 1,
+  "publish": {
+    "tags": [
+      "legion go",
+      "rog ally",
+      "msi claw",
+      "back buttons",
+      "remap",
+      "vibration",
+      "touchpad",
+      "root"
+    ],
+    "description": "Back buttons, vibration and touchpad for your handheld: Legion Go, ROG Ally, MSI Claw and more.",
+    "image": ""
+  }
+}

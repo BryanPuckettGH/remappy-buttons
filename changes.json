@@ -1,0 +1,12 @@
+[
+  {
+    "version": "1.0.0",
+    "date": "2026-12-22",
+    "changes": [
+      "The first version. The back buttons, the vibration and the touchpad have an app of their own now.",
+      "Give each back button a job, for every game or only for the one you play.",
+      "Set how strong your handheld vibrates, and how the touchpad behaves.",
+      "Did you use Glowy for this? Everything you chose there comes along by itself, once Glowy is up to date."
+    ]
+  }
+]
