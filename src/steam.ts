@@ -1,5 +1,7 @@
 // What Steam itself knows. None of this is promised by Steam, so each question can go unanswered.
 
+import { api } from "./api";
+
 const LEFT_STICK_CLICK = 25;
 type Input = {
   RegisterForControllerInputMessages?: (heard: (controller: number, button: number, down: boolean) => void) => { unregister: () => void } | undefined;
@@ -19,6 +21,12 @@ export function onStickClick(clicked: () => void): () => void {
   } catch {
     return () => undefined;
   }
+}
+
+/** Lets the handheld shake, the way a game would. By InputPlumber, or else by Steam. Says which, or null. */
+export async function shake(): Promise<"system" | "steam" | null> {
+  if (await api.checkShake().catch(() => false)) return "system";
+  return shakeBySteam() ? "steam" : null;
 }
 
 /** The same as "Test Rumble" in Steam's controller settings. False if Steam has no such thing. */

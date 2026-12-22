@@ -7,6 +7,7 @@ import { openAbout, openWeb, Sisters } from "./about";
 import { Advanced } from "./advanced";
 import { api, vibrates, type Scope, type State } from "./api";
 import { BackButtons, PadSettings } from "./buttons";
+import { openCheck, TestCard } from "./check";
 import { CoffeeCard } from "./coffee";
 import { openPick, openWelcome } from "./handheld";
 import { Came, Handover } from "./handover";
@@ -19,7 +20,8 @@ import { ACCENT, Styles } from "./styles";
 import { Note, Row, Section, Tap, type Act } from "./ui";
 import { isOldPage, justUpdated, replaceOldPage, RestartPage, SafePage, useUpdate } from "./update";
 
-let greeting = false;       // the panel can be closed and opened again behind the welcome window
+let greetedAt = 0;       // the panel can be closed and opened again behind the welcome window
+const GREETED_MS = 30 * 60 * 1000;      // so soon after it, nobody is asked about an update
 
 function Content() {
   const [state, setState] = useState<State | null>(null);
@@ -28,7 +30,6 @@ function Content() {
   const scope: Scope = (wantGame ?? state?.own ?? false) ? "game" : "all";
   const shown = useRef(scope);
   shown.current = scope;
-  const update = useUpdate();
   const refresh = useCallback(async () => {
     try {
       const s = await api.getState(shown.current);
@@ -47,10 +48,12 @@ function Content() {
 
   const greet = state?.welcome && !state.kid.locked && !isOldPage(state.version);
   useEffect(() => {
-    if (!greet || greeting) return;
-    greeting = true;
+    if (!greet || greetedAt) return;
+    greetedAt = Date.now();
     openWelcome(state, refresh);
   }, [greet]);
+
+  const update = useUpdate(!!state && !state.welcome && !state.kid.locked && !isOldPage(state.version) && Date.now() - greetedAt > GREETED_MS);
 
   if (!state) return <PanelSection><Note>{T.loading}</Note></PanelSection>;
   if (isOldPage(state.version)) return <PanelSection><RestartPage text={T.update.oldPage} /></PanelSection>;
@@ -85,6 +88,7 @@ function Content() {
         </Row>
         {!mine && state.supported && !can.steam && <Handover state={state} act={act} />}
         <Came came={mine ? state.came : null} can={can} refresh={again} />
+        {mine && can.remap && !state.tested && <TestCard open={() => void act(async () => openCheck(state, again))} />}
         {state.supported && device.fits ? <FirstOne state={state} /> : <Unknown picked={device.by_hand ? device.name : null} pick={() => void act(async () => openPick(state, again))} />}
         <div className={locked}>
           {mine && can.remap && <BackButtons state={state} act={act} show={setWantGame} />}

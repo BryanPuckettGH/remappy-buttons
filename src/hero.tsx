@@ -1,18 +1,10 @@
-import { addEventListener, removeEventListener } from "@decky/api";
-import { useEffect, useState } from "react";
-import { api, type Side, type State } from "./api";
+import { useEffect, useRef, useState } from "react";
+import type { Side, State } from "./api";
 import { jobSign } from "./jobs";
-import { Shell, shapeOf } from "./shapes";
+import { buttonName, Picture, useHeld } from "./picture";
 import { T } from "./strings";
 
-const HERE_MS = 2500;      // so long as it hears from us, the app listens for the back buttons
-
-const Stick = ({ at: [x, y] }: { at: [number, number] }) => (
-  <g>
-    <circle cx={x} cy={y} r="13" fill="#0a0a0c" stroke="#3b3b42" strokeWidth="3" />
-    <circle cx={x} cy={y} r="8" fill="url(#rb-cap)" stroke="#3b3b42" />
-  </g>
-);
+const SEEN_MS = 2500;      // a press of a button without a job here is explained for so long
 
 /** How full a controller is, with its battery drawn next to it. */
 function Cell({ side, cell }: { side: Side; cell: { pct: number; loose: boolean } | undefined }) {
@@ -35,53 +27,26 @@ function Cell({ side, cell }: { side: Side; cell: { pct: number; loose: boolean 
  * pressed lights up. */
 export function Hero({ state }: { state: State }) {
   const { can, device } = state;
-  const shape = shapeOf(device);
-  const [held, setHeld] = useState(state.frame.held);
-  useEffect(() => {
-    const heard = addEventListener<[held: string[]]>("remappy_held", setHeld);
-    const timer = setInterval(() => void api.getFrame().then((f) => setHeld(f.held), () => undefined), HERE_MS);
-    return () => {
-      clearInterval(timer);
-      removeEventListener("remappy_held", heard);
-    };
-  }, []);
-  const [x, y, w, h] = shape.screen;
+  const [front, setFront] = useState<string | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const back = [...(can.back.left ?? []), ...(can.back.right ?? [])];
+  const held = useHeld(state.frame.held, (b) => {
+    if (back.includes(b)) return setFront(null);
+    clearTimeout(timer.current);
+    setFront(b);
+    timer.current = setTimeout(() => setFront(null), SEEN_MS);
+  });
+  useEffect(() => () => clearTimeout(timer.current), []);
   const { cells } = state.frame;
   const sides = cells.left || cells.right;
   const shows = state.supported && can.remap;
   const free = Object.keys(state.buttons).length === 0;
-  const text = !state.supported ? T.unknown.safe : can.steam ? T.status.deck : !shows ? T.status.none : can.hears || free ? T.status.hint : "";
+  const text = !state.supported ? T.unknown.safe : can.steam ? T.status.deck : !shows ? T.status.none : front ? T.status.front(buttonName(front)) : can.hears || free ? T.status.hint : "";
   return (
     <div className="rb-hero">
-      <div className="rb-go">
-        <svg viewBox="0 0 300 116">
-          <defs>
-            <linearGradient id="rb-shell" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#1d1d20" />
-              <stop offset="1" stopColor="#0c0c0e" />
-            </linearGradient>
-            <radialGradient id="rb-cap">
-              <stop offset="0" stopColor="#101012" />
-              <stop offset="1" stopColor="#232327" />
-            </radialGradient>
-          </defs>
-          <Shell shape={shape} />
-          <Stick at={shape.left} />
-          <Stick at={shape.right} />
-        </svg>
-        <div className="rb-screen" style={{ left: `${x / 3}%`, width: `${w / 3}%`, top: `${y / 1.16}%`, height: `${h / 1.16}%` }}>
-          {shows ? (["left", "right"] as const).map((side) => (
-            <div key={side} className={`${side}${(can.back[side]?.length ?? 0) > 3 ? " many" : ""}`}>
-              {can.back[side]?.map((b) => (
-                <span key={b} className={`rb-spot${held.includes(b) ? " held" : ""}`}>
-                  <span className={`rb-key${state.buttons[b] ? " set" : ""}`}>{b}</span>
-                  <i>{state.buttons[b] ? jobSign(state.buttons[b]) : ""}</i>
-                </span>
-              ))}
-            </div>
-          )) : <b>{device.name ?? T.unknown.nameless}</b>}
-        </div>
-      </div>
+      <Picture state={state} held={held} sign={(b) => state.buttons[b] && jobSign(state.buttons[b])}>
+        {shows ? undefined : <b>{device.name ?? T.unknown.nameless}</b>}
+      </Picture>
       {(text || sides) && (
         <div className="rb-under">
           {sides && <Cell side="left" cell={cells.left} />}

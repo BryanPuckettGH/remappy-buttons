@@ -70,6 +70,6 @@ def report(buttons=(), sticks=(128, 128, 128, 128), triggers=(0, 0)):
     r[0], r[2] = 0x04, 0x74
     r[14:18] = bytes(sticks)
     for byte, names in BITS.items():
-        r[byte] = sum(1 << i for i, n in enumerate(names) if n in buttons)
+        r[byte] = sum(0x80 >> i for i, n in enumerate(names) if n in buttons)
     r[22:24] = bytes(triggers)
     return bytes(r)

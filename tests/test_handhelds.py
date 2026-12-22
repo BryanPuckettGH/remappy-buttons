@@ -171,7 +171,7 @@ def test_a_back_button_without_a_job_lights_up_too(on, monkeypatch):
         await p.get_frame()
         with open(f"{s.root}/dev/hidraw5", "ab") as f:
             f.write(deck_report(["R4", "a"]))
-        assert await until(lambda: decky.emitted == [("remappy_held", ["R4"])])
+        assert await until(lambda: decky.emitted == [("remappy_held", ["R4", "a"])])
     go(job)
 
 

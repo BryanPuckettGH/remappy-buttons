@@ -18,7 +18,7 @@ Made for the Lenovo Legion Go. Its two partners are [Steamy Power](https://githu
 
 | Handheld | Back buttons | Vibration | Touchpad | Tried on a real one |
 |---|---|---|---|---|
-| **Legion Go** | Y1, Y2, Y3, M2, M3 | Strength and feel | On or off, and its vibration | Not yet |
+| **Legion Go** | Y1, Y2, Y3, M2, M3 | Strength and feel | On or off, and its vibration | The back buttons. Vibration not yet sure |
 | **Legion Go 2** | Y1, Y2, Y3, M1, M2, M3 | Strength and feel | On or off, and its vibration | Not yet |
 | **Legion Go S** | Y1, Y2 | | On or off | Not yet |
 | **ROG Ally, Ally X, Xbox Ally, Xbox Ally X** | Both | Strength | | Not yet |
@@ -28,7 +28,7 @@ Made for the Lenovo Legion Go. Its two partners are [Steamy Power](https://githu
 | **Steam Deck** LCD and OLED | Steam does this itself | | | |
 | Anything else | Left alone. You can send a report | | | |
 
-"Not yet" means: built from the source code of SteamOS and from what other makers measured, and tested on a simulated one. The app says so too. **You can change that:** do the short check in the app, press **Tell us**, or open [a report](https://github.com/BryanPuckettGH/remappy-buttons/issues/new?template=handheld-report.yml). What each model can and cannot do, and why, is in [docs/HANDHELDS.md](docs/HANDHELDS.md).
+"Not yet" means: built from the source code of SteamOS and from what other makers measured, and tested on a simulated one. The app says so too. **You can change that:** do the test in the app, press **Tell us**, or open [a report](https://github.com/BryanPuckettGH/remappy-buttons/issues/new?template=handheld-report.yml). What each model can and cannot do, and why, is in [docs/HANDHELDS.md](docs/HANDHELDS.md).
 
 It is made for SteamOS. **Bazzite** should work too: on simulated handhelds it did, on a real one nobody has tried it.
 
@@ -50,11 +50,11 @@ You need Decky Loader. Turn off other apps for the back buttons in Decky first, 
 curl -fL https://raw.githubusercontent.com/BryanPuckettGH/remappy-buttons/main/install.sh | bash
 ```
 
-**Updates** show up at the top of the panel as an **Update** button. It opens a window with your version, the new one and what changed. Your settings are kept.
+**Updates** show up by themselves when you open the app: update, later, or skip this version. The window shows your version, the new one and what changed. Your settings are kept.
 
 **The first time you open it,** a window says which handheld it found, and where to find what. Is it the wrong one, or none? Pick yours from the list, also later under **Advanced**. The app still uses only what it really finds on the device, so a wrong pick breaks nothing, and **Let the app find out** takes you back. If one of our other apps already asked, this one does not ask again.
 
-**A short check** comes next, if you like. You press a button on the back, and the handheld shakes once. The app asks what works. If something did not, it tries a second way where one is known, and remembers what works on yours. If nothing helps, it offers you a report. Afterwards everything is as it was.
+**A test of your buttons** comes next, if you like. The app asks for one back button after the other and learns what each one is on your handheld. Pressed the wrong one? Go back and do it again. Then all of them get another job for a moment, to see that it arrives, and you feel each strength of the vibration. If a job does not arrive, the app tries a second way where one is known. At the end you see everything in a list and press **Save**. If something did not work, it offers you a report.
 
 **Is the Decky button gone?** Steam changed in December 2026. Update Steam and Decky; Decky has to be 4.0.0 or newer.
 
@@ -66,9 +66,9 @@ Glowy keeps your lights and startup movies. Settings you saved to a file in Glow
 
 ## What it does
 
-**Back buttons** can take over another button, a direction of a stick, Steam's menu, the quick menu or a screenshot. Or do nothing at all, when you keep pressing them by accident. On the original Legion Go that is Y1, Y2, Y3, M2 and M3; M1 cannot be changed. The jobs go through SteamOS itself, so nothing is stored in the controllers.
+**Back buttons** can take over another button, a direction of a stick, Steam's menu, the quick menu or a screenshot. Or do nothing at all, when you keep pressing them by accident. On the original Legion Go that is Y1, Y2, Y3, M2 and M3. The jobs go through SteamOS itself, so nothing is stored in the controllers.
 
-**The picture at the top** shows what every button does right now. On the Legion Go and Legion Go 2 a button lights up there when you press it.
+**The picture at the top** shows what every button does right now. A button lights up there when you press it, on the Legion Go also the ones on the front and the wheel.
 
 **One game can be different.** While a game runs, choose whether a job counts for every game or only for this one. **Advanced** lists the games that have their own, and one press takes a game back to the jobs for all games.
 
@@ -97,7 +97,7 @@ It runs as root, because Linux lets nobody else change buttons and vibration. On
 
 ## Something does not work?
 
-Do the short check first: **Advanced**, then **Check what works**. It finds out what works on yours, and the report then says so.
+Do the test first: **Advanced**, then **Test your buttons**. It finds out what works on yours, and the report then says so.
 
 For a report open **Advanced**, then **Help and feedback**. Scan the code with a phone, copy the report, and paste it into [the form](https://github.com/BryanPuckettGH/remappy-buttons/issues/new?template=handheld-report.yml). Without a phone, the same report is a file on the desktop.
 

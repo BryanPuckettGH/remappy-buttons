@@ -22,7 +22,8 @@ FACE = "org.shadowblip.Input.CompositeDevice"
 # A gamepad that is plugged in can be in InputPlumber's hands too. Its buttons are not ours.
 HANDHELD = re.compile(r"legion go|\brog\b|msi claw|onexplayer|aokzoe|ayaneo|konkr|zotac|\bgpd\b|\bayn\b", re.I)
 SHAKES = "org.shadowblip.Output.ForceFeedback"
-SHAKE_S, STRENGTH = 0.8, "0.8"
+STRENGTH = "0.8"
+SHAKE_S = ((0.25, 0.15), (0.25, 0.15), (0.6, 0))        # on and off: two short ones and a long one, so that it can be compared
 WAIT_S = 2             # Decky allows five seconds for giving everything back
 
 # How InputPlumber calls the buttons. Its x is North and its y is West, whatever they look like.
@@ -83,11 +84,16 @@ class Plumber:
         self.known, self.running, self.log = buttons or {}, running, log or (lambda msg: None)
         self.path = self.name = None
         self.offers = {}            # {"Y1": "LeftPaddle1"}, only what this device really reports
-        self.before = {}            # entries that somebody else had made for these buttons
+        self.names = {}             # {"Y3": "M3"}: on this handheld Y3 arrives under the name of M3, see check.py
+        self.before = {}            # entries that somebody else had made, by the button in InputPlumber
         self.clean = False          # surely no line of ours in there
 
     def sides(self):
         return {side: [b for b in some if b in self.offers] for side, some in self.known.items()}
+
+    def learn(self, names):
+        if names != self.names:
+            self.names, self.path, self.clean = dict(names), None, False
 
     def _get(self, path, *what):
         said = hw.ask(*BUS, "--json=short", "get-property", NAME, path, FACE, *what, timeout=WAIT_S)
@@ -106,7 +112,9 @@ class Plumber:
                 if not got or not HANDHELD.search(got[0]):
                     continue
                 met = True
-                offers = {b: name for some in self.known.values() for b, name in some.items() if f"Gamepad:Button:{name}" in got[1]}
+                known = {b: name for some in self.known.values() for b, name in some.items()}
+                known = {b: known[self.names.get(b, b)] for b in known}
+                offers = {b: name for b, name in known.items() if f"Gamepad:Button:{name}" in got[1]}
                 if offers:
                     self.path, self.name, self.offers = path, got[0], offers
                     return True
@@ -137,8 +145,9 @@ class Plumber:
                 self.log("InputPlumber: a profile this app does not understand, so it is left alone")
             return False
         left = clear and any(LEFT_BEHIND.match(e) for e in parts[1])
-        self.clean = not wanted and not self.jobs(parts[1]) and not left
-        if self.jobs(parts[1]) == wanted and not left:
+        lines = {self.offers[b]: (b, j) for b, j in wanted.items()}
+        self.clean = not wanted and not self.lines(parts[1]) and not left
+        if self.lines(parts[1]) == lines and not left:
             return True
         new = join(parts[0], self._with([e for e in parts[1] if not (clear and LEFT_BEHIND.match(e))], wanted))
         if not hw.run(*BUS, "call", NAME, self.path, FACE, "LoadProfileFromYaml", "s", new, timeout=WAIT_S):
@@ -146,44 +155,53 @@ class Plumber:
         for pause in (0, 0.2, 0.5):         # it says yes a moment before its list is the new one
             time.sleep(pause)
             now = split(self._profile() or "")
-            if now and self.jobs(now[1]) == wanted:
+            if now and self.lines(now[1]) == lines:
                 self.clean = not wanted
                 return True
         return False
 
     def _with(self, entries, jobs):
-        of, had = {source: b for b, source in self.offers.items()}, self.jobs(entries)
-        self.before = {b: e for b, e in self.before.items() if b in had}        # it was started again since
+        ours, had = {self.offers[b]: block(b, self.offers[b], jobs[b]) for b in self.offers if jobs.get(b)}, self.lines(entries)
+        self.before = {source: e for source, e in self.before.items() if source in had}        # it was started again since
         out = []
         for e in entries:
             source = SOURCE.search(e)
-            button = source and of.get(source[1])
-            if button and (OURS.match(e) or jobs.get(button)):
-                if not OURS.match(e):
-                    self.before.setdefault(button, []).append(e)
+            if OURS.match(e):
+                continue
+            if source and source[1] in ours:
+                self.before.setdefault(source[1], []).append(e)
             else:
                 out.append(e)
-        for b in had:
-            if not jobs.get(b):
-                out += self.before.pop(b, [])
-        return out + [block(b, self.offers[b], jobs[b]) for b in self.offers if jobs.get(b)]
+        for source in had:
+            if source not in ours:
+                out += self.before.pop(source, [])
+        return out + list(ours.values())
 
     def shake(self):
-        """The handheld shakes once, by the same road that a game's vibration takes. False if it cannot be asked to."""
+        """The handheld shakes, by the same road that a game's vibration takes. False if it cannot be asked to."""
         def say(*what):
             return bool(self.path) and hw.run(*BUS, "call", NAME, self.path, SHAKES, *what, timeout=WAIT_S)
         if not self.path:
             self.look()
         try:
-            ok = say("Rumble", "d", STRENGTH)
-            time.sleep(SHAKE_S if ok else 0)
-            return ok
+            for on, off in SHAKE_S:
+                if not say("Rumble", "d", STRENGTH):
+                    return False
+                time.sleep(on)
+                say("Stop")
+                time.sleep(off)
+            return True
         finally:
             say("Stop")
 
     @staticmethod
     def jobs(entries):
         return {m[1]: m[2] for m in map(OURS.match, entries) if m}
+
+    @staticmethod
+    def lines(entries):
+        """Ours, by the button in InputPlumber that they are for."""
+        return {SOURCE.search(e)[1]: OURS.match(e).groups() for e in entries if OURS.match(e) and SOURCE.search(e)}
 
     def describe(self):
         """For the report."""

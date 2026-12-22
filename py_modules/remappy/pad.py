@@ -23,9 +23,13 @@ JOBS = {
 }
 NORMAL = 0x00
 
+# Each byte from its highest bit to its lowest, as InputPlumber's own list has them. Confirmed by the owner of a
+# real Legion Go: read the other way round, Y3 was M3, M2 was M1, and Y1 and Y2 were Menu and View.
 BITS = {18: ("legion_l", "legion_r", "l3", "r3", "up", "down", "left", "right"),
         19: ("a", "b", "x", "y", "lb", "lt", "rb", "rt"),
-        20: ("Y1", "Y2", "Y3", "M1", "M2", "M3", "view", "menu")}
+        20: ("Y1", "Y2", "Y3", "M1", "M2", "M3", "view", "menu"),
+        21: ("wheel",)}
+WHEEL = 25            # the byte that changes while the wheel is turned
 REPORT, LAYOUT = 0x04, 0x74
 
 
@@ -39,7 +43,7 @@ def job_command(button, job):
 
 
 def pressed(report):
-    return {name for byte, names in BITS.items() for bit, name in enumerate(names) if report[byte] >> bit & 1}
+    return {name for byte, names in BITS.items() for bit, name in enumerate(names) if report[byte] >> (7 - bit) & 1}
 
 
 class Pad:
@@ -48,7 +52,9 @@ class Pad:
     def __init__(self, s, log=None):
         self.s, self.log = s, log or (lambda msg: None)
         self.fd = self.node = None
-        self.held = set()
+        self.held = set()          # pressed now
+        self.pressed = set()       # everything that was, also for a very short time
+        self.wheel = None
         self.retry_at = 0.0
         self.lock = threading.Lock()
 
@@ -104,5 +110,7 @@ class Pad:
                 return
             if not r:
                 return
-            if len(r) >= 24 and r[0] == REPORT and r[2] == LAYOUT:
+            if len(r) > WHEEL and r[0] == REPORT and r[2] == LAYOUT:
                 self.held = pressed(r)
+                self.pressed |= self.held | ({"wheel"} if self.wheel not in (None, r[WHEEL]) else set())
+                self.wheel = r[WHEEL]

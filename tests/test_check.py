@@ -2,11 +2,12 @@
 
 import asyncio
 import json
+import time
 
 import pytest
 
-from fakes import commands, forget
-from remappy import check, hw, settings as cfg
+from fakes import commands, forget, report
+from remappy import check, controls, hw, settings as cfg
 from remappy.pad import BACK, job_command
 from test_buttons import ITS_OWN, Pretend, jobs
 from test_handhelds import deck_report, hidraw, on          # noqa: F401  (on is a fixture)
@@ -118,7 +119,99 @@ def test_buttons_that_take_no_job(app, monkeypatch):
     run(app, job)
 
 
+# ---------------------------------------------------------------- which button is which
+def test_what_a_real_legion_go_sends():
+    """Recorded by the makers of InputPlumber (hid_report.rs), without the first byte that says how long it is."""
+    from remappy.pad import pressed
+    start = "04 3c 74 01 00 64 04 63 04 01 01 01 02 02 80 80 80 80 00 00 "
+    for byte, name in (("80", "Y1"), ("20", "Y3"), ("10", "M1"), ("04", "M3")):
+        assert pressed(bytes.fromhex(start + byte + " 00 00 00 02 80 00 00")) == {name}
+    assert pressed(bytes.fromhex(start + "00 80 00 00 02 80 00 00")) == {"wheel"}
+
+
+@pytest.mark.parametrize("names, right", (
+    ({"Y1": "Y1", "Y3": "Y3"}, {}), ({"Y3": "M3", "M3": "Y3"}, {"Y3": "M3", "M3": "Y3"}), ({"Y3": "M3"}, {"Y3": "M3", "M3": "Y3"}),
+    ({"Y1": "Y2", "Y2": None}, {"Y1": "Y2", "Y2": "Y1"}), ({"Y1": "M3", "Y2": "M3"}, {}), ({"Y1": "a"}, {}), ({"L4": "L4"}, {}),
+    ({"Y1": "Y2", "Y2": "Y3", "Y3": None}, {"Y1": "Y2", "Y2": "Y3", "Y3": "Y1"})))
+def test_what_is_learned_from_the_names(names, right):
+    known = ("Y1", "Y2", "Y3", "M1", "M2", "M3")
+    got = check.learned(names, known)
+    assert got == right and sorted(got.get(b, b) for b in known) == sorted(known)
+
+
+def test_swapped_buttons_get_the_jobs_that_were_meant(app, monkeypatch):
+    ip, (main, s) = Pretend(monkeypatch), app
+
+    def press(*names):
+        with open(f"{s.root}/dev/inputplumber/sources/hidraw1", "ab") as f:
+            f.write(report(names))
+
+    async def job(p):
+        assert await until(lambda: p.plumber.path) and await p.set_button("Y3", "a")
+        assert "South" in jobs(ip.profiles[0])["RightPaddle1"] and not (await p.get_state())["tested"]
+        assert await p.check_buttons("names") and ip.profiles[0] == ITS_OWN          # each one arrives as itself
+        assert await p.check_names({"Y1": "Y1", "Y3": "M3", "M3": "Y3"})
+        now = jobs(ip.profiles[0])
+        assert "South" in now["RightPaddle2"] and "RightPaddle1" not in now and (await p.get_state())["tested"]
+        press("M3")
+        assert await until(lambda: p.held == ["Y3"])
+        assert await p.check_buttons("names")                                        # once more, now without a mistake
+        press("Y3")
+        assert await until(lambda: p.held == ["Y3"])
+        await p.check_end()                                                          # stopped: what was known counts again
+        assert p.learned and "South" in jobs(ip.profiles[0])["RightPaddle2"]
+        assert await p.check_names({"Y3": "Y3", "M3": "M3"}) and "South" in jobs(ip.profiles[0])["RightPaddle1"]
+        assert "RightPaddle2" not in jobs(ip.profiles[0]) and not p.learned
+    run(app, job)
+    assert ip.profiles[0] == ITS_OWN
+
+
 # ---------------------------------------------------------------- vibration
+class Busy:
+    """Controllers that are busy after a change of how the vibration feels: the driver says no, and is wrong."""
+
+    def __init__(self, s, deaf=False):
+        self.s, self.deaf, self.until, self.write, self.read = s, deaf, 0, s.write, s.read
+        s.write, s.read = self.take, self.say
+
+    def take(self, path, value):
+        if "rumble_mode" not in path:
+            return self.write(path, value)
+        if not self.deaf and time.monotonic() >= self.until:
+            self.write(path, value)
+        self.until = time.monotonic() + 0.4
+        return False
+
+    def say(self, path):
+        return None if "/rumble_" in path and time.monotonic() < self.until else self.read(path)
+
+
+def test_slow_controllers_get_their_time(app):
+    main, s = app
+    Busy(s)
+
+    async def job(p):
+        assert (await p.read_pad())["rumble_style"] == "standard"
+        assert await p.set_pad("rumble_style", "racing") and p.pad["rumble_style"] == "racing" and p.settings["pad"] == {"rumble_style": "racing"}
+        how = p.controls.how
+        assert set(how) == {"left_handle/rumble_mode", "right_handle/rumble_mode"} and how["left_handle/rumble_mode"]["driver said yes"] == [False]
+        assert "left_handle/rumble_mode" in (await p._report())[1]
+    run(app, job)
+
+
+def test_a_setting_that_is_not_taken_stays_in_the_panel(app, monkeypatch):
+    main, s = app
+    Busy(s, deaf=True)
+    monkeypatch.setattr(controls, "SETTLE_S", 0.6)
+
+    async def job(p):
+        await p.read_pad()
+        assert not await p.set_pad("rumble_style", "racing") and p.pad["rumble_style"] == "standard" and p.settings["pad"] == {}
+        s.read = lambda path, read=s.read: None if "rumble" in path else read(path)          # no answer at all for a while
+        assert (await p.read_pad())["rumble_style"] == "standard"
+    run(app, job)
+
+
 @pytest.mark.parametrize("works", (True, False))
 def test_it_shakes_once_and_always_stops(app, monkeypatch, works):
     ip, (main, s) = Pretend(monkeypatch), app
@@ -132,12 +225,12 @@ def test_it_shakes_once_and_always_stops(app, monkeypatch, works):
         return run_(*args, timeout=timeout)
     monkey.setattr(hw, "run", hear)
     from remappy import plumber
-    monkey.setattr(plumber, "SHAKE_S", 0.05)
+    monkey.setattr(plumber, "SHAKE_S", ((0.01, 0.01), (0.02, 0)))
 
     async def job(p):
         assert await p.check_shake() is works
     run(app, job)
-    assert said == [("Rumble", "d", "0.8"), ("Stop",)]
+    assert said == ([("Rumble", "d", "0.8"), ("Stop",)] * 2 if works else [("Rumble", "d", "0.8")]) + [("Stop",)]
 
 
 def test_without_inputplumber_steam_has_to_shake_it(on):

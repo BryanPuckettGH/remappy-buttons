@@ -1,19 +1,21 @@
-"""The short check: what works on this very handheld?
+"""The test of this very handheld, button by button.
 
-No driver can tell whether a job arrives in a game, or whether the handheld really shakes. So
-this part listens for a back button while the owner presses it, lets the handheld shake once, and
-the panel asks what they felt. All of it ends by itself when the panel stops asking, so nothing
-stays the way it was tried.
+First the owner presses each back button when asked for it. Usually it arrives under its own name.
+Where it does not, that is remembered, so that every job goes to the button the owner meant. Then all of them get
+the same job for a moment: does it arrive at the gamepad that games see? Last the handheld shakes.
+No driver can tell whether somebody feels that, so the panel asks. All of it ends by itself when the
+panel stops asking, so nothing stays the way it was tried.
 
 Where there are two known ways to do something, the second one is tried when the first did
-not work. What worked is remembered, for this handheld only.
+not work. What was found out is remembered, for this handheld only.
 """
 
 import time
 
 from .gamepad import Gamepad
 
-PARTS = ("buttons", "shake")
+PARTS = ("buttons", "shake", "levels")
+NAMES = "names"            # instead of a way to give jobs: no job at all, so that each button arrives as itself
 JOB = "l3"                 # for the time of the check: clicking a stick does nothing in Steam's menus
 ASKING_S = 5               # the panel asks far more often than that
 LISTEN_S = 0.05
@@ -28,6 +30,21 @@ def clean(raw):
         got = raw.get(part)
         if isinstance(got, dict) and isinstance(got.get("ok"), bool):
             out[part] = {"ok": got["ok"], "way": got["way"] if isinstance(got.get("way"), str) else None}
+    if isinstance(raw.get("names"), dict):
+        out["names"] = {str(b): name if isinstance(name, str) else None for b, name in raw["names"].items()}
+    return out
+
+
+def learned(names, known):
+    """What differs: {"Y3": "M3"} when the one marked Y3 arrives as M3. Nothing if that cannot be: every
+    button has to be one of the known ones, and no two of them the same."""
+    heard = {b: name for b, name in names.items() if name is not None}
+    if not set(heard) | set(heard.values()) <= set(known) or len(set(heard.values())) < len(heard):
+        return {}
+    out = {b: name for b, name in heard.items() if name != b}
+    free = [name for name in known if name not in heard.values()]
+    rest = [b for b in known if b not in heard]                    # they were not pressed, or did nothing
+    out.update(zip([b for b in rest if b not in free], [name for name in free if name not in rest]))
     return out
 
 

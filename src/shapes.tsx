@@ -4,14 +4,33 @@ import type { ReactNode } from "react";
 import type { Device } from "./api";
 
 type Point = [x: number, y: number];
-type Shape = { body: string[]; screen: [x: number, y: number, w: number, h: number]; left: Point; right: Point; pad: Point; keys: Point; more?: ReactNode };
+type Shape = {
+  /** How high the drawing is, 116 without it. It is always 300 wide. */
+  high?: number;
+  body: string[]; screen: [x: number, y: number, w: number, h: number]; left: Point; right: Point; round?: number; pad: Point; keys: Point; more?: ReactNode;
+  /** Narrow buttons: where, and how far they are turned. */
+  small?: Record<string, [x: number, y: number, turn: number]>;
+  /** Buttons on the side: from where to where. */
+  edge?: Record<string, [x: number, y: number, long: number]>;
+};
 
 const LINE = "#3b3b42";
 const DEEP = "#0a0a0c";
 const touchpad = (x: number, y: number, w: number, h: number) => <rect key={`${x}`} x={x} y={y} width={w} height={h} rx="3" fill={DEEP} stroke={LINE} />;
 
-/** Lenovo's with controllers that come off. */
+/** The original Legion Go, measured on a photo of it. */
 const go: Shape = {
+  high: 130,
+  body: [
+    "M53 5.5 L23.5 10.7 C17 12 13.5 17 13.5 24.5 V98.5 C13.5 106 17 111 23.5 113 L53 124.5 Z",
+    "M247 5.5 L276.5 10.7 C283 12 286.5 17 286.5 24.5 V98.5 C286.5 106 283 111 276.5 113 L247 124.5 Z",
+    "M56 5 H244 A2 2 0 0 1 246 7 V123 A2 2 0 0 1 244 125 H56 A2 2 0 0 1 54 123 V7 A2 2 0 0 1 56 5 Z",
+  ],
+  screen: [62, 11, 176, 108], left: [27, 31.5], right: [259, 54.5], round: 9, pad: [39, 54.5], keys: [270.5, 31.5], more: touchpad(248, 69.5, 26, 26.5),
+  small: { legion_l: [43, 18, 45], legion_r: [257, 18, -45], menu: [39.5, 81.5, 0], view: [39.5, 94.5, 0] }, edge: { M2: [286, 49, 24] },
+};
+/** The second one is rounder. */
+const go2: Shape = {
   body: [
     "M60 10 H34 C20 10 13 18 13 32 V84 C13 98 20 106 34 106 H60 Z",
     "M240 10 H266 C280 10 287 18 287 32 V84 C287 98 280 106 266 106 H240 Z",
@@ -43,7 +62,8 @@ const deck: Shape = {
 };
 
 export function shapeOf(d: Device): Shape {
-  if (d.id === "go1" || d.id === "go2") return go;
+  if (d.id === "go1") return go;
+  if (d.id === "go2") return go2;
   if (d.id === "gos") return goS;
   if (d.id?.startsWith("xbox")) return xbox;
   if (d.family === "ally" || d.family === "claw") return grips;
@@ -51,27 +71,65 @@ export function shapeOf(d: Device): Shape {
   return slab;
 }
 
-/** Everything but the sticks. */
-export function Shell({ shape: s }: { shape: Shape }) {
+const LIT = "#62dfa0";
+const TOP: Record<string, [x: number, y: number]> = { lb: [24, 2], lt: [44, 2], rb: [276, 2], rt: [256, 2] };
+const ARROWS: Record<string, [x: number, y: number, w: number, h: number]> = { up: [-3.5, -10.5, 7, 8], down: [-3.5, 2.5, 7, 8], left: [-10.5, -3.5, 8, 7], right: [2.5, -3.5, 8, 7] };
+const LETTERS: Record<string, Point> = { y: [0, -8], a: [0, 8], x: [-8, 0], b: [8, 0] };
+
+/** The handheld from the front. `held`: what is pressed, which lights up. `ask`: the one that is asked for. */
+export function Shell({ shape: s, held, ask }: { shape: Shape; held: string[]; ask?: string }) {
   const [px, py] = s.pad;
   const [kx, ky] = s.keys;
-  const small = s === deck ? 0.78 : 1;
+  const scale = s === deck ? 0.78 : 1;
+  const on = (b: string) => held.includes(b);
+  const round = s.round ?? 13;
   return (
     <>
+      <defs>
+        <linearGradient id="rb-shell" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#1d1d20" />
+          <stop offset="1" stopColor="#0c0c0e" />
+        </linearGradient>
+        <radialGradient id="rb-cap">
+          <stop offset="0" stopColor="#101012" />
+          <stop offset="1" stopColor="#232327" />
+        </radialGradient>
+      </defs>
       <g fill="url(#rb-shell)" stroke="#4a4a52">
+        {Object.entries(s.edge ?? {}).map(([b, [x, y, long]]) => (
+          <rect key={b} x={x - 1} y={y} width="4" height={long} rx="1.5" className={ask === b ? "rb-asked" : undefined} fill={on(b) || ask === b ? LIT : LINE} />
+        ))}
         {s.body.map((d) => <path key={d} d={d} />)}
       </g>
       <rect x={s.screen[0]} y={s.screen[1]} width={s.screen[2]} height={s.screen[3]} rx="2" fill="#000" />
-      <g fill={LINE}>
-        <g transform={`translate(${px} ${py}) scale(${small})`}>
-          <rect x="-3.5" y="-10.5" width="7" height="21" rx="2" />
-          <rect x="-10.5" y="-3.5" width="21" height="7" rx="2" />
-        </g>
-        <g transform={`translate(${kx} ${ky}) scale(${small})`}>
-          {[[0, -8], [0, 8], [-8, 0], [8, 0]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="3.6" />)}
-        </g>
+      <g transform={`translate(${px} ${py}) scale(${scale})`}>
+        <path d="M-3.5 -10.5 H3.5 V-3.5 H10.5 V3.5 H3.5 V10.5 H-3.5 V3.5 H-10.5 V-3.5 H-3.5 Z" fill={LINE} strokeLinejoin="round" stroke={LINE} />
+        {Object.entries(ARROWS).map(([b, [x, y, w, h]]) => on(b) && <rect key={b} x={x} y={y} width={w} height={h} rx="1.5" fill={LIT} />)}
       </g>
+      <g transform={`translate(${kx} ${ky}) scale(${scale})`} fontSize="5" fontWeight="700" textAnchor="middle">
+        {Object.entries(LETTERS).map(([b, [x, y]]) => (
+          <g key={b}>
+            <circle cx={x} cy={y} r="3.9" fill={on(b) ? LIT : LINE} />
+            <text x={x} y={y + 1.8} fill={on(b) ? "#0a2318" : "#b9b9c2"}>{b.toUpperCase()}</text>
+          </g>
+        ))}
+      </g>
+      {Object.entries(s.small ?? {}).map(([b, [x, y, turn]]) => (
+        <rect key={b} x={x - 5} y={y - 1.7} width="10" height="3.4" rx="1.5" transform={`rotate(${turn} ${x} ${y})`} fill={on(b) ? LIT : LINE} />
+      ))}
       {s.more}
+      {([["l3", s.left], ["r3", s.right]] as const).map(([b, [x, y]]) => (
+        <g key={b}>
+          <circle cx={x} cy={y} r={round} fill={DEEP} stroke={on(b) ? LIT : LINE} strokeWidth="3" />
+          <circle cx={x} cy={y} r={round * 0.62} fill={on(b) ? LIT : "url(#rb-cap)"} stroke={LINE} />
+        </g>
+      ))}
+      {Object.entries(TOP).map(([b, [x, y]]) => on(b) && (
+        <g key={b} fontSize="7" fontWeight="700" textAnchor="middle">
+          <rect x={x - 8} y={y} width="16" height="9" rx="2.5" fill={LIT} />
+          <text x={x} y={y + 7} fill="#0a2318">{b.toUpperCase()}</text>
+        </g>
+      ))}
     </>
   );
 }

@@ -1,9 +1,11 @@
-import { ConfirmModal, DropdownItem, Focusable, showModal } from "@decky/ui";
-import { useEffect, useState, type ReactNode } from "react";
+import { ConfirmModal, Focusable, showModal } from "@decky/ui";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { FaWaveSquare } from "react-icons/fa";
 import { api, type Pad, type State } from "./api";
 import { jobName } from "./jobs";
+import { shake } from "./steam";
 import { T } from "./strings";
-import { Styles } from "./styles";
+import { ACCENT, Styles } from "./styles";
 import { Item, Note, Press, Row, Tabs, Tap, Toggle, type Act } from "./ui";
 
 const B = T.buttons;
@@ -91,49 +93,110 @@ export function BackButtons({ state, act, show }: { state: State; act: Act; show
         </Focusable>
       </Row>
       <Note>
-        {can.more_jobs && B.steam} {can.detach && !can.back.right?.includes("M1") && B.m1}
+        {can.more_jobs && B.steam}
       </Note>
     </>
   );
 }
 
-/** Changes a setting of the controllers, and says so when they did not take it. */
-export function usePad(act: Act): [set: (name: keyof Pad, value: string) => void, note: ReactNode] {
+const SHAKES = ["rumble", "rumble_style", "strength"] as const;
+const BUZZ_MS = 1600;     // Lenovo's controllers buzz by themselves after such a change, always the same way
+
+export type SetPad = {
+  set: (name: keyof Pad, value: string) => void;
+  /** What is being changed right now: the new choice shows at once. */
+  busy: { name: keyof Pad; value: string } | null;
+  shaking: boolean;
+  feel: () => void;
+  note: ReactNode;
+};
+/** Changes a setting of the controllers. A vibration can be felt right away, and when they did not take it, it says so. */
+export function usePad(act: Act, state: State): SetPad {
   const [failed, setFailed] = useState<keyof Pad | null>(null);
-  const set = (name: keyof Pad, value: string) => void act(async () => setFailed((await api.setPad(name, value)) ? null : name));
-  return [set, failed && <Note warn>{T.pad.failed} {T.pad.failedWhy[failed]}</Note>];
+  const [busy, setBusy] = useState<SetPad["busy"]>(null);
+  const [shaking, setShaking] = useState(false);
+  const working = useRef(false);
+  const tremble = async () => {
+    setShaking(true);
+    await shake();
+    setShaking(false);
+  };
+  const alone = (work: () => Promise<void>) => void act(async () => {
+    if (working.current) return;
+    working.current = true;
+    try {
+      await work();
+    } finally {
+      working.current = false;
+      setBusy(null);
+      setShaking(false);
+    }
+  });
+  const set = (name: keyof Pad, value: string) => alone(async () => {
+    setBusy({ name, value });
+    setFailed(null);
+    const ok = await api.setPad(name, value);
+    setFailed(ok ? null : name);
+    if (!ok || !SHAKES.includes(name as "rumble") || value === "off") return;
+    if (state.can.controls.includes("rumble")) await new Promise((r) => setTimeout(r, BUZZ_MS));
+    await tremble();
+  });
+  const names = failed && (failed === "rumble" ? T.pad.rumbles : failed === "rumble_style" ? T.pad.styles : failed === "strength" ? T.pad.strengths : null);
+  const kept = failed && names?.[state.pad[failed] ?? ""];
+  return {
+    set, busy, shaking, feel: () => alone(tremble),
+    note: failed && !busy && <Note warn>{T.pad.failed} {kept && T.pad.kept(kept)} {T.pad.failedWhy[failed]}</Note>,
+  };
+}
+
+/** How strong, and how it feels. Also used in the test. */
+export function Vibration({ state, pad: p }: { state: State; pad: SetPad }) {
+  const P = T.pad;
+  const { pad } = state;
+  const now = (name: keyof Pad) => (p.busy?.name === name ? p.busy.value : pad[name]);
+  const level = (["rumble", "strength"] as const).find((name) => pad[name] !== undefined);
+  if (!level) return null;
+  const levels = level === "rumble" ? P.rumbles : P.strengths;
+  return (
+    <>
+      <Row>
+        <div className="rb-metric-label" style={{ paddingTop: 6 }}>{P.rumble}</div>
+        <Tabs list={Object.entries(levels)} now={now(level)} pick={(v) => p.set(level, v)} />
+        {level === "strength" && <div className="rb-note" style={{ paddingBottom: 6 }}>{pad.strength === "other" && `${P.other}. `}{P.strengthHelp}</div>}
+      </Row>
+      {pad.rumble_style !== undefined && now(level) !== "off" && (
+        <Row>
+          <div className="rb-metric-label" style={{ paddingTop: 6 }}>{P.style}</div>
+          <Focusable className="rb-styles" flow-children="grid">
+            {Object.entries(P.styles).map(([id, name]) => <Press key={id} on={now("rumble_style") === id} onPress={() => p.set("rumble_style", id)}>{name}</Press>)}
+          </Focusable>
+          <div className="rb-note" style={{ paddingBottom: 6 }}>{P.styleHelp}</div>
+        </Row>
+      )}
+      {now(level) !== "off" && (
+        <Row>
+          <Item icon={<FaWaveSquare size={13} color={ACCENT} />} title={p.shaking ? T.check.shaking : p.busy ? T.loading : P.feelIt} press={p.feel} />
+        </Row>
+      )}
+    </>
+  );
 }
 
 export function PadSettings({ state, act, refresh }: { state: State; act: Act; refresh: () => void }) {
   const P = T.pad;
   const { pad } = state;
-  const strength = pad.strength;
   useEffect(() => {
     void api.readPad().then(refresh, () => undefined);      // only looks, so Kid Mode does not mind
   }, []);
-  const [set, note] = usePad(act);
-  const list = (name: "rumble" | "rumble_style", label: string, names: Record<string, string>) =>
-    pad[name] !== undefined && (
-      <Row>
-        <DropdownItem label={label} rgOptions={Object.entries(names).map(([data, text]) => ({ data, label: text }))} selectedOption={pad[name]} onChange={(o) => set(name, o.data)} />
-      </Row>
-    );
+  const p = usePad(act, state);
   const flip = (name: "touchpad" | "touchpad_rumble", label: string) =>
-    pad[name] !== undefined && <Toggle label={label} on={pad[name] === "true"} set={(v) => set(name, String(v))} />;
+    pad[name] !== undefined && <Toggle label={label} on={pad[name] === "true"} set={(v) => p.set(name, String(v))} />;
   if (!Object.keys(pad).length) return <Note>{P.missing}</Note>;
   return (
     <>
       {state.game.appid != null && <Note>{P.every}</Note>}
-      {note}
-      {strength !== undefined && (
-        <Row>
-          <div className="rb-metric-label" style={{ paddingTop: 6 }}>{P.rumble}</div>
-          <Tabs list={Object.entries(P.strengths)} now={strength} pick={(v) => set("strength", v)} />
-          <div className="rb-note" style={{ paddingBottom: 6 }}>{strength === "other" && `${P.other}. `}{P.strengthHelp}</div>
-        </Row>
-      )}
-      {list("rumble", P.rumble, P.rumbles)}
-      {pad.rumble !== "off" && list("rumble_style", P.style, P.styles)}
+      {p.note}
+      <Vibration state={state} pad={p} />
       {flip("touchpad", P.touchpad)}
       {pad.touchpad === "true" && flip("touchpad_rumble", P.touchpadRumble)}
     </>

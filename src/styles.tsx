@@ -106,6 +106,16 @@ const CSS = `
 .rb-screen .many .rb-spot { height: 16px; }
 .rb-screen .many .rb-key { padding: 1px 0; font-size: 10px; }
 .rb-spot.held { color: #fff; }
+.rb-spot.ask .rb-key, .rb-asked { animation: rb-ask 1s ease-in-out infinite; }
+@keyframes rb-ask { 50% { background: var(--accent); color: #0a2318; opacity: .75; } }
+.rb-ask { display: flex; align-items: center; gap: 20px; padding: 8px 14px 8px 8px; border-radius: 12px; background: var(--accent-soft); }
+.rb-ask .rb-go { flex: none; width: 46%; }
+.rb-ask .grow { flex: 1; min-width: 0; }
+.rb-ask .rb-big { font-size: 20px; line-height: 1.25; margin-bottom: 6px; }
+.rb-ask .came { color: #7ee08a; font-weight: 700; }
+.rb-ask .hint { color: #ffb86b; }
+.rb-styles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 6px 0; }
+.rb-styles .rb-press { padding: 8px 2px; font-size: 12px; }
 .rb-spot.held .rb-key { background: #fff; color: #0a2318; box-shadow: 0 0 10px 2px var(--accent); }
 .rb-under { display: flex; align-items: center; gap: 6px; padding: 0 12px 10px; }
 .rb-cell { flex: none; display: inline-flex; align-items: center; gap: 5px; min-width: 50px; font-size: 12px; font-weight: 600; color: ${TEXT_DIM}; }
@@ -148,10 +158,9 @@ const CSS = `
 .rb-show { display: flex; align-items: center; justify-content: center; gap: 60px; min-height: 62px; margin: 8px 0; font-size: 34px; color: ${TEXT_DIM}; }
 .rb-show .now { color: var(--accent); animation: rb-shake .12s linear infinite; }
 @keyframes rb-shake { 0% { transform: translateX(-2px) rotate(-3deg); } 50% { transform: translateX(2px) rotate(3deg); } 100% { transform: translateX(-2px) rotate(-3deg); } }
-.rb-came { display: inline-flex; padding: 16px; border-radius: 50%; border: 2px dashed rgba(255,255,255,.3); color: transparent; }
-.rb-came.on { border: 2px solid #7ee08a; color: #7ee08a; background: rgba(126,224,138,.14); }
 .rb-result { display: flex; align-items: center; gap: 12px; padding: 9px 12px; margin-bottom: 6px; border-radius: 10px; background: ${CARD_BG}; border: 1px solid ${CARD_BORDER}; font-size: 14px; font-weight: 600; }
 .rb-result span { flex: 1; }
+.rb-found { display: grid; grid-template-columns: 1fr 1fr; column-gap: 6px; }
 .rb-result small { font-size: 13px; font-weight: 400; color: ${TEXT_DIM}; }
 .rb-say { font-size: 14px; line-height: 1.45; }
 .rb-answer { min-height: 24px; margin-bottom: 8px; font-size: 15px; text-align: center; }

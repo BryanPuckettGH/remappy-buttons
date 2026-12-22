@@ -44,7 +44,7 @@ Every word on the handheld is in `src/strings/`, one file for each language, and
 | `py_modules/remappy/gear.py` | What this app can do on each one |
 | `py_modules/remappy/hw.py`, `report.py` | Finding the hardware, and the report about it |
 | `src/pickwindow.tsx`, `handheld.tsx`, `welcomewindow.tsx` | Picking it by hand, and the first window |
-| `py_modules/remappy/check.py`, `src/check.tsx` | The short check: back buttons, vibration |
+| `py_modules/remappy/check.py`, `src/check.tsx` | The test: which back button is which, do their jobs arrive, vibration |
 | **The buttons** | |
 | `py_modules/remappy/plumber.py`, `src/buttons.tsx`, `src/jobs.tsx` | Jobs for the back buttons, through InputPlumber |
 | `py_modules/remappy/pad.py` | The original Legion Go without InputPlumber: jobs in the controllers, and which button is pressed |

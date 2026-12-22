@@ -63,8 +63,10 @@ export type State = {
   sisters: Record<Other, Installed>;
   frame: Frame;
   kid: Kid;
-  /** What the short check found out here: does it work? */
-  check: Partial<Record<"buttons" | "shake", boolean>>;
+  /** What the test found out here: does it work? */
+  check: Partial<Record<"buttons" | "shake" | "levels", boolean>>;
+  /** Did the owner go through all back buttons on this handheld? */
+  tested: boolean;
   /** The known ways to give a back button a job, the usual one first. */
   ways: string[];
   /** Nobody has read the welcome window on this handheld yet. */
@@ -104,6 +106,7 @@ export const api = {
   checkButtons: callable<[way: string], boolean>("check_buttons"),
   checkHeard: callable<[], boolean>("check_heard"),
   checkShake: callable<[], boolean>("check_shake"),
+  checkNames: callable<[names: Record<string, string | null>], boolean>("check_names"),
   checkAnswer: callable<[part: string, ok: boolean, way: string | null], boolean>("check_answer"),
   checkEnd: callable<[], boolean>("check_end"),
   shareReport: callable<[], { path: string | null; url: string | null }>("share_report"),

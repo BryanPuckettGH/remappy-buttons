@@ -224,10 +224,13 @@ def test_a_pressed_back_button_lights_up(app, monkeypatch):
         await asyncio.sleep(0.2)
         decky.emitted.clear()            # the pretend controllers are a file that is read from its beginning
         press("a", "Y1", "M3")
-        assert await until(lambda: decky.emitted == [("remappy_held", ["M3", "Y1"])])
-        assert (await p.get_frame())["held"] == ["M3", "Y1"]
-        press("a")
-        assert await until(lambda: decky.emitted[1:] == [("remappy_held", [])])
+        assert await until(lambda: decky.emitted == [("remappy_held", ["M3", "Y1", "a"])])
+        assert (await p.get_frame())["held"] == ["M3", "Y1", "a"]
+        press("wheel")
+        assert await until(lambda: decky.emitted[1:] == [("remappy_held", ["wheel"])])
+        press("Y2")
+        press()                                                      # shorter than one look
+        assert await until(lambda: decky.emitted[2:4] == [("remappy_held", ["Y2"]), ("remappy_held", [])])
         assert await until(lambda: p.feeling.done())                 # the panel is closed
         press("Y1")
         await p.get_state()

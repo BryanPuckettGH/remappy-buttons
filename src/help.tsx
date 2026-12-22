@@ -57,12 +57,12 @@ export const HelpRow = () => (
   </Row>
 );
 
-/** On a handheld that only a simulated copy of was ever tried. Goes away when read. */
+/** On a handheld that only a simulated copy of was ever tried, so not on the original Legion Go. Goes away when read. */
 export function FirstOne({ state }: { state: State }) {
   const { can, device } = state;
   const key = SEEN + device.id;
   const [seen, setSeen] = useState(() => localStorage.getItem(key) !== null);
-  if (device.by_hand || seen || !device.name || !(can.remap || can.controls.length)) return null;
+  if (device.id === "go1" || device.by_hand || seen || !device.name || !(can.remap || can.controls.length)) return null;
   const done = () => {
     localStorage.setItem(key, "1");
     setSeen(true);

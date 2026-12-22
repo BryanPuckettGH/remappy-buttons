@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.1.0",
+    "date": "2026-12-22",
+    "changes": [
+      "Fixed: on the Legion Go the picture showed the wrong names. Y3 looked like M3, M2 like M1, and Y1 and Y2 showed nothing.",
+      "New: a test that asks for one button after the other and learns what each one is on your handheld. Pressed the wrong one? Go back. At the end you press Save.",
+      "Fixed: the vibration feel was not kept, and its buttons disappeared. The app now waits until the controllers answer.",
+      "Pick a vibration and you feel it right away.",
+      "The picture of the Legion Go looks like the real one, and every button you press lights up, also A, B, the arrows and the wheel.",
+      "When there is a new version, the app tells you when you open it: update, later, or skip."
+    ]
+  },
+  {
     "version": "1.0.0",
     "date": "2026-12-22",
     "changes": [

@@ -23,7 +23,7 @@ export function Advanced({ state, act, refresh }: { state: State; act: Act; refr
   }, [reads]);
   const [sure, setSure] = useState(false);
   const [note, setNote] = useState<string | null>(null);
-  const [setPad, padNote] = usePad(act);
+  const { set: setPad, note: padNote } = usePad(act, state);
   const back = () => {
     if (!sure) return setSure(true);
     setSure(false);

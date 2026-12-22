@@ -4,6 +4,8 @@ touchpad, and when a detached controller turns itself off.
 They stay in the controllers, so how they were is remembered before the first change.
 """
 
+import time
+
 from . import hw
 
 YES_NO = {"true": "true", "false": "false"}
@@ -43,6 +45,11 @@ UNSURE = {"auto_off": "0"}
 # This file repeats what the driver was told once. The controllers forget it in their sleep, and nobody tells them again
 # (measured by the maker of Ally Fix, and to be read in hid-asus-ally.c).
 FORGOTTEN = {"asus": {"strength"}}
+# The driver waits 50 ms for an answer (GO_COMMAND_TIMEOUT_MS in hid-lenovo-go.c). After some settings, above all how
+# the vibration feels, these controllers are busy for longer. The driver then says that it failed although it worked,
+# and the next questions fail too. So what counts is what the controllers say once they answer again.
+SLOW = ("lenovo",)
+SETTLE_S, PAUSE_S = 1.5, 0.1
 
 
 class Controls:
@@ -51,6 +58,8 @@ class Controls:
         self.sent = {}             # file: (what it says, what the controllers were told past it)
         self.forgetful = FORGOTTEN.get(kind, set())
         self.doubt = set()         # settings to send even if the file already says so
+        self.known = {}            # our word for each setting, as last read
+        self.how = {}              # for the report: how the last change of each file went
 
     def _files(self, name):
         """The files of a setting, or an empty list if they are not there (yet)."""
@@ -74,13 +83,24 @@ class Controls:
         return None if not said or None in said else "|".join(NOT_SET_YET.get(v, v) for v in said)
 
     def read(self):
-        """Our word for each setting. One that cannot be read is left out."""
+        """Our word for each setting. One that was never read is left out. One that is there and only does not answer
+        right now is still what it was."""
         out = {}
         for name, (_, words) in self.all.items():
-            said = {self._ask(f) for f in self._files(name)}
+            said = {self._patiently(f) for f in self._files(name)}
             if said and None not in said:
                 out[name] = next((w for w, text in words.items() if said == {text}), OTHER)
+            elif said and name in self.known:
+                out[name] = self.known[name]
+        self.known = dict(out)
         return out
+
+    def _patiently(self, file):
+        said = self._ask(file)
+        if said is None and self.kind in SLOW:
+            time.sleep(PAUSE_S)
+            said = self._ask(file)
+        return said
 
     def write(self, name, word):
         return word in self.all.get(name, ((), ()))[1] and self._write(name, [self.all[name][1][word]])
@@ -100,7 +120,24 @@ class Controls:
 
     def _tell(self, file, text):
         self.sent.pop(file, None)
+        if self.kind in SLOW:
+            return self._tell_slowly(file, text)
         return self.s.write(file, text) or self.kind == "asus" and file.endswith("vibration_intensity") and self._past(file, text)
+
+    def _tell_slowly(self, file, text):
+        start, taken, said = time.monotonic(), [], None
+        for _ in range(2):
+            taken.append(self.s.write(file, text))
+            end = time.monotonic() + SETTLE_S
+            while said != text and time.monotonic() < end:
+                said = self._ask(file)
+                if said != text:
+                    time.sleep(PAUSE_S)
+            if said == text:
+                break
+        self.how[file.split("/devices/", 1)[-1].split("/", 1)[-1]] = {
+            "asked": text, "driver said yes": taken, "controllers say": said, "ms": round((time.monotonic() - start) * 1000)}
+        return said == text
 
     def _past(self, file, text):
         """Until SteamOS 3.9.8 the driver refused more than 64 of 100. The controllers take it
