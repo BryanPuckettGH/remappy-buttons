@@ -54,6 +54,8 @@ export const fr: Strings = {
     nothing: "Rien",
     failed: "Les manettes n'ont pas répondu. Remets-les en place et réessaie.",
     again: "Ça n'a pas marché. Réessaie dans un instant.",
+    same: (b) => `Comme ${b}`,
+    sameHelp: (b, other) => `${b} a son propre clic, mais les manettes envoient le même signal que pour ${other}. Les deux font donc toujours la même chose.`,
     steam: "Les paramètres de manette de Steam peuvent aussi donner un rôle à ces boutons. Si tu les utilises, laisse-les ici sur Normal.",
     jobs: [
       ["Boutons", [["a", "A"], ["b", "B"], ["x", "X"], ["y", "Y"], ["view", "Vue"], ["menu", "Menu"]]],
@@ -152,7 +154,8 @@ export const fr: Strings = {
     good: "Tout marche. Enregistrer ?", goodHelp: "L'appli le retient pour ta console.", save: "Enregistrer", restart: "Recommencer",
     bad: "Tout ne marche pas encore. Enregistrer ?", send: "Enregistrer et envoyer un rapport",
     badHelp: "Un rapport aide à réparer. Tu le vois d'abord, et rien n'est envoyé sans toi.",
-    found: "trouvé", swapped: (was) => `arrive comme ${was}, retenu`, deadIs: "ne fait rien", lostIs: "pas trouvé", works: "marche", fails: "ne marche pas encore",
+    leftOut: "Si tu appuies sur un bouton retiré, il revient.",
+    found: "trouvé", swapped: (was) => `arrive comme ${was}, retenu`, deadIs: "ne fait rien, retiré", lostIs: "pas trouvé, retiré", works: "marche", fails: "ne marche pas encore",
     open: "Teste tes boutons", openHelp: "Dure une minute", openGood: "Tout a marché", openBad: "Quelque chose n'a pas marché",
     parts: { buttons: "Une autre fonction arrive", shake: "Vibration", levels: "Force de la vibration" },
   },

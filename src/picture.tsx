@@ -2,10 +2,16 @@
 import { addEventListener, removeEventListener } from "@decky/api";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FaCheck } from "react-icons/fa";
-import { api, type State } from "./api";
+import { api, type Side, type State } from "./api";
 import { jobName } from "./jobs";
 import { Shell, shapeOf } from "./shapes";
 import { T } from "./strings";
+
+/** The buttons of one side in the order of their names, also those that send the same as another one. */
+export function sideOf({ back, twins }: State["can"], side: Side): string[] {
+  const own = back[side] ?? [];
+  return side === "left" || !own.length ? own : [...own, ...Object.keys(twins)].sort((a, b) => (a[0] === b[0] ? a.localeCompare(b) : b.localeCompare(a)));
+}
 
 const HERE_MS = 2500;      // so long as it hears from us, the app listens for the buttons
 
@@ -34,9 +40,20 @@ export function useHeld(now: string[], pressed?: (button: string) => void): stri
   return held;
 }
 
-/** A button in words, also one that this app gives no job. On the original Legion Go, RB has M1 written on it too. */
-export function buttonName(b: string, { id }: State["device"]): string {
-  if (b === "rb" && id === "go1") return "RB (M1)";
+/** Where the sticks are, see Frame. */
+function useSticks(): number[] {
+  const [sticks, setSticks] = useState([0, 0, 0, 0]);
+  useEffect(() => {
+    const moved = addEventListener<number[]>("remappy_sticks", (...now) => setSticks(now.flat()));
+    return () => removeEventListener("remappy_sticks", moved);
+  }, []);
+  return sticks;
+}
+
+/** A button in words, also one that this app gives no job. "RB / M1" where two of them send the same. */
+export function buttonName(b: string, { twins }: State["can"]): string {
+  const same = Object.keys(twins).filter((twin) => twins[twin] === b);
+  if (same.length) return [jobName(b), ...same].join(" / ");
   if (b === "legion_l" || b === "legion_r") return `Legion ${b.slice(-1).toUpperCase()}`;
   return b === "wheel" ? T.status.wheel : /^[A-Z]\d$/.test(b) ? b : jobName(b);
 }
@@ -48,18 +65,20 @@ export function Picture({ state, held, ask, done, sign, children }: {
   const shape = shapeOf(state.device);
   const high = shape.high ?? 116;
   const [x, y, w, h] = shape.screen;
+  const sticks = useSticks();
+  const lit = [...held, ...Object.keys(can.twins).filter((b) => held.includes(can.twins[b]))];
   return (
     <div className="rb-go">
       <svg viewBox={`0 0 300 ${high}`}>
-        <Shell shape={shape} held={held} ask={ask} />
+        <Shell shape={shape} held={lit} ask={ask} sticks={sticks} />
       </svg>
       <div className="rb-screen" style={{ left: `${x / 3}%`, width: `${w / 3}%`, top: `${(100 * y) / high}%`, height: `${(100 * h) / high}%` }}>
         {children ?? (["left", "right"] as const).map((side) => (
-          <div key={side} className={`${side}${(can.back[side]?.length ?? 0) > 3 ? " many" : ""}`}>
-            {can.back[side]?.map((b) => (
-              <span key={b} className={`rb-spot${held.includes(b) ? " held" : ""}${ask === b ? " ask" : ""}`}>
+          <div key={side} className={`${side}${sideOf(can, side).length > 3 ? " many" : ""}`}>
+            {sideOf(can, side).map((b) => (
+              <span key={b} className={`rb-spot${lit.includes(b) ? " held" : ""}${ask === b ? " ask" : ""}`}>
                 <span className={`rb-key${done ? (done.includes(b) ? " set" : "") : state.buttons[b] ? " set" : ""}`}>{b}</span>
-                <i>{done?.includes(b) ? <FaCheck size={10} color="#7ee08a" /> : sign?.(b)}</i>
+                <i>{done?.includes(b) ? <FaCheck size={10} color="#7ee08a" /> : can.twins[b] ? `= ${jobName(can.twins[b])}` : sign?.(b)}</i>
               </span>
             ))}
           </div>

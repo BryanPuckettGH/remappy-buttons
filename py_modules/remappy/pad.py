@@ -29,12 +29,18 @@ BITS = {18: ("legion_l", "legion_r", "l3", "r3", "up", "down", "left", "right"),
         19: ("a", "b", "x", "y", "lb", "lt", "rb", "rt"),
         20: ("Y1", "Y2", "Y3", "M1", "M2", "M3", "view", "menu"),
         21: ("wheel",)}
+STICKS = 14           # four bytes: left stick across and down, right stick across and down. 128 is the middle
 WHEEL = 25            # the byte that changes while the wheel is turned
 REPORT, LAYOUT = 0x04, 0x74
 
 
 def packet(*data):
     return bytes(data) + bytes([0xCD] * (64 - len(data)))
+
+
+def tilt(v):
+    """How far a stick is moved, from -4 to 4. -1 to 1 comes in, and a stick at rest is never quite at 0."""
+    return 0 if abs(v) < 0.2 else max(-4, min(4, round(v * 4)))
 
 
 def job_command(button, job):
@@ -54,6 +60,8 @@ class Pad:
         self.fd = self.node = None
         self.held = set()          # pressed now
         self.pressed = set()       # everything that was, also for a very short time
+        self.sticks = (0, 0, 0, 0)
+        self.rb = set()            # all that ever came along with RB, for the report: does M1 differ in anything?
         self.wheel = None
         self.retry_at = 0.0
         self.lock = threading.Lock()
@@ -77,7 +85,7 @@ class Pad:
         if self.fd is not None:
             os.close(self.fd)
         self.fd = None
-        self.held = set()
+        self.held, self.sticks = set(), (0, 0, 0, 0)
 
     def send(self, command):
         with self.lock:
@@ -112,5 +120,8 @@ class Pad:
                 return
             if len(r) > WHEEL and r[0] == REPORT and r[2] == LAYOUT:
                 self.held = pressed(r)
+                self.sticks = tuple(tilt((v - 128) / 127) for v in r[STICKS:STICKS + 4])
+                if "rb" in self.held and len(self.rb) < 12:
+                    self.rb.add((r[9:14] + r[18:22] + r[24:25]).hex())
                 self.pressed |= self.held | ({"wheel"} if self.wheel not in (None, r[WHEEL]) else set())
                 self.wheel = r[WHEEL]

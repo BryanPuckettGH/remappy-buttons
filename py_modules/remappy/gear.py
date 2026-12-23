@@ -19,8 +19,8 @@ OXP = ("1a86", ("fe00",))
 
 # The back buttons: what they are called here, and what InputPlumber calls them (see plumber.py).
 # Which of them there really are, InputPlumber says itself.
-# On the original Legion Go M1 is the same button as RB (Lenovo's user guide, and an owner's test), although
-# InputPlumber offers a place for it. The Legion Go 2 has one of its own.
+# On the original Legion Go M1 clicks on its own, but the controllers send RB for it (an owner's test; Lenovo's user
+# guide calls it RB/M1). InputPlumber offers a place for it that nothing ever arrives at. The Legion Go 2 has a real one.
 GO_BACK = {"left": {"Y1": "LeftPaddle1", "Y2": "LeftPaddle2"},
            "right": {"Y3": "RightPaddle1", "M2": "RightStickTouch", "M3": "RightPaddle2"}}
 GO_2_BACK = {**GO_BACK, "right": {"Y3": "RightPaddle1", "M1": "LeftStickTouch", "M2": "RightStickTouch", "M3": "RightPaddle2"}}
@@ -36,13 +36,14 @@ class Gear:
     usb: tuple = None           # to notice controllers that come and go
     controls: str = None        # the settings of its controllers, see controls.py
     detach: bool = False        # controllers that come off, with batteries of their own
+    twins: tuple = ()           # buttons that send the same as another one: ("M1", "rb")
     steam: bool = False         # Steam itself gives the back buttons their jobs, and it does that well
 
 
-GO = Gear(GO_BACK, remap=True, hears=True, usb=LENOVO, controls="lenovo", detach=True)
+GO = Gear(GO_BACK, remap=True, hears=True, usb=LENOVO, controls="lenovo", detach=True, twins=(("M1", "rb"),))
 # Same driver and same messages, but nobody has seen it store jobs in the controllers. So that
 # stays with the original until a report says it works.
-GO_2 = replace(GO, back=GO_2_BACK, remap=False)
+GO_2 = replace(GO, back=GO_2_BACK, remap=False, twins=())
 NONE = Gear()
 OTHER = Gear(STEAM_BACK)
 FAMILIES = {
@@ -82,4 +83,4 @@ def can(gear, back=None):
     if not more:
         back = {side: [b for b in BACK if BACK[b][0] == side] for side in ("left", "right")} if gear.remap else {}
     return {"remap": bool(back), "back": back, "more_jobs": more, "controls": list(CONTROLS.get(gear.controls, ())),
-            "detach": gear.detach, "hears": gear.hears, "steam": gear.steam}
+            "detach": gear.detach, "hears": gear.hears, "steam": gear.steam, "twins": dict(gear.twins)}

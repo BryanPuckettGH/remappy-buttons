@@ -27,7 +27,7 @@ const go: Shape = {
     "M56 5 H244 A2 2 0 0 1 246 7 V123 A2 2 0 0 1 244 125 H56 A2 2 0 0 1 54 123 V7 A2 2 0 0 1 56 5 Z",
   ],
   screen: [62, 11, 176, 108], left: [27, 31.5], right: [259, 54.5], round: 9, pad: [39, 54.5], keys: [270.5, 31.5], more: touchpad(248, 69.5, 26, 26.5),
-  small: { legion_l: [43, 18, 45], legion_r: [257, 18, -45], menu: [39.5, 81.5, 0], view: [39.5, 94.5, 0] }, edge: { M2: [286, 49, 24] },
+  small: { legion_l: [43, 18, 45], legion_r: [257, 18, -45], menu: [39.5, 81.5, 0], view: [39.5, 94.5, 0] }, edge: { M1: [286, 23, 21], M2: [286, 49, 24] },
 };
 /** The second one is rounder. */
 const go2: Shape = {
@@ -76,8 +76,9 @@ const TOP: Record<string, [x: number, y: number]> = { lb: [24, 2], lt: [44, 2], 
 const ARROWS: Record<string, [x: number, y: number, w: number, h: number]> = { up: [-3.5, -10.5, 7, 8], down: [-3.5, 2.5, 7, 8], left: [-10.5, -3.5, 8, 7], right: [2.5, -3.5, 8, 7] };
 const LETTERS: Record<string, Point> = { y: [0, -8], a: [0, 8], x: [-8, 0], b: [8, 0] };
 
-/** The handheld from the front. `held`: what is pressed, which lights up. `ask`: the one that is asked for. */
-export function Shell({ shape: s, held, ask }: { shape: Shape; held: string[]; ask?: string }) {
+/** The handheld from the front. `held`: what is pressed, which lights up. `ask`: the one that is asked for.
+ * `sticks`: how far they are moved, see Frame. */
+export function Shell({ shape: s, held, ask, sticks = [0, 0, 0, 0] }: { shape: Shape; held: string[]; ask?: string; sticks?: number[] }) {
   const [px, py] = s.pad;
   const [kx, ky] = s.keys;
   const scale = s === deck ? 0.78 : 1;
@@ -118,10 +119,11 @@ export function Shell({ shape: s, held, ask }: { shape: Shape; held: string[]; a
         <rect key={b} x={x - 5} y={y - 1.7} width="10" height="3.4" rx="1.5" transform={`rotate(${turn} ${x} ${y})`} fill={on(b) ? LIT : LINE} />
       ))}
       {s.more}
-      {([["l3", s.left], ["r3", s.right]] as const).map(([b, [x, y]]) => (
+      {([["l3", s.left, sticks[0], sticks[1]], ["r3", s.right, sticks[2], sticks[3]]] as const).map(([b, [x, y], across, down]) => (
         <g key={b}>
-          <circle cx={x} cy={y} r={round} fill={DEEP} stroke={on(b) ? LIT : LINE} strokeWidth="3" />
-          <circle cx={x} cy={y} r={round * 0.62} fill={on(b) ? LIT : "url(#rb-cap)"} stroke={LINE} />
+          <circle cx={x} cy={y} r={round} fill={DEEP} stroke={on(b) || across || down ? LIT : LINE} strokeWidth="3" />
+          <circle className="rb-stick" cx={x} cy={y} r={round * 0.62} fill={on(b) ? LIT : "url(#rb-cap)"} stroke={across || down ? LIT : LINE}
+            style={{ transform: `translate(${(across * round) / 8}px, ${(down * round) / 8}px)` }} />
         </g>
       ))}
       {Object.entries(TOP).map(([b, [x, y]]) => on(b) && (

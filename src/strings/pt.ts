@@ -51,6 +51,8 @@ export const pt: Strings = {
     nothing: "Nada",
     failed: "Os controles não responderam. Encaixe os dois e tente de novo.",
     again: "Não funcionou. Tente de novo daqui a pouco.",
+    same: (b) => `Igual ao ${b}`,
+    sameHelp: (b, other) => `${b} tem um clique próprio, mas os controles enviam o mesmo sinal que para ${other}. Por isso os dois fazem sempre o mesmo.`,
     steam: "As configurações de controle do Steam também podem dar funções a estes botões. Se você usa essas, deixe aqui em Normal.",
     jobs: [
       ["Botões", [["a", "A"], ["b", "B"], ["x", "X"], ["y", "Y"], ["view", "Exibir"], ["menu", "Menu"]]],
@@ -149,7 +151,8 @@ export const pt: Strings = {
     good: "Tudo funciona. Salvar?", goodHelp: "O app lembra disso para o seu portátil.", save: "Salvar", restart: "Começar de novo",
     bad: "Nem tudo funciona ainda. Salvar?", send: "Salvar e enviar um relatório",
     badHelp: "Um relatório ajuda a consertar. Você vê primeiro, e nada é enviado sem você.",
-    found: "encontrado", swapped: (was) => `chega como ${was}, lembrado`, deadIs: "não faz nada", lostIs: "não encontrado", works: "funciona", fails: "ainda não funciona",
+    leftOut: "Se você apertar um botão que foi retirado, ele volta.",
+    found: "encontrado", swapped: (was) => `chega como ${was}, lembrado`, deadIs: "não faz nada, retirado", lostIs: "não encontrado, retirado", works: "funciona", fails: "ainda não funciona",
     open: "Teste seus botões", openHelp: "Leva um minuto", openGood: "Tudo funcionou", openBad: "Algo não funcionou",
     parts: { buttons: "Outra função chega", shake: "Vibração", levels: "Força da vibração" },
   },

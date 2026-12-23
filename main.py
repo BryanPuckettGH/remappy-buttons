@@ -103,7 +103,8 @@ class Plugin:
         self.buttons_ok = True
         self.button_way = self._way("buttons")
         self.trying = self.listening = None        # the jobs of the back buttons while they are being checked
-        self.feeling, self.held = None, []         # the task that listens while the panel is open, and what it heard
+        self.feeling, self.held, self.sticks = None, [], [0, 0, 0, 0]         # the task that listens while the panel is open, and what it heard
+        self.seen, self.rb = set(), set()          # every button that was pressed since the start, and see pad.py
         self.glowy = None             # how far the handover is
         self.stopping = False
         self.buttons_lock, self.pad_lock = asyncio.Lock(), asyncio.Lock()
@@ -254,7 +255,13 @@ class Plugin:
             self._appid(), {"name": self.game["name"] or "", "buttons": copy.deepcopy(self.settings["buttons"])})["buttons"]
 
     def _can(self):
-        return gear.can(self.gear, None if self.button_way == "stored" else self.plumber.sides())
+        can, lost = gear.can(self.gear, None if self.button_way == "stored" else self.plumber.sides()), self._lost()
+        return {**can, "back": {side: [b for b in some if b not in lost] for side, some in can["back"].items()}}
+
+    def _lost(self):
+        """Buttons that the test did not find on this handheld. They are left out until somebody presses one."""
+        names = self._checked().get("names", {})
+        return {b for b in self._known() if not names.get(b) and b not in self.settings["buttons"]} if any(names.values()) else set()
 
     # ------------------------------------------------------------ watching
     async def _watch(self):
@@ -435,7 +442,7 @@ class Plugin:
         self.seen_at = time.monotonic()
         if self.task and not self.stopping and (self.feeling is None or self.feeling.done()):
             self.feeling = asyncio.get_running_loop().create_task(self._feel())
-        return {"held": self.held, "cells": self.cells.now}
+        return {"held": self.held, "sticks": self.sticks, "cells": self.cells.now}
 
     async def get_frame(self):
         return self._frame()
@@ -444,6 +451,7 @@ class Plugin:
         """While the panel is open: which back button is being pressed? It lights up in the picture. And how
         full are the batteries of controllers that come off?"""
         ears = (Pad if self.gear.hears else Gamepad)(self.s, decky.logger.info)
+        ears.rb = self.rb
         cells, looked = None, -1e9
         try:
             while not self.stopping and time.monotonic() - self.seen_at < PANEL_S:
@@ -455,6 +463,14 @@ class Plugin:
                 else:                          # or Steam's gamepad does, as long as the button has no job here
                     label = {PADDLES[source]: b for b, source in self.plumber.offers.items() if source in PADDLES}
                 held = sorted({label.get(name, name) for name in heard})
+                self.seen |= set(held)
+                for b in self._lost() & set(held):                  # so there is one
+                    self.settings["check"]["names"][b] = b
+                    self._save()
+                    self._event("found", button=b)
+                if list(ears.sticks) != self.sticks:
+                    self.sticks = list(ears.sticks)
+                    await decky.emit("remappy_sticks", self.sticks)
                 if held != self.held:
                     self.held = held
                     await decky.emit("remappy_held", held)
@@ -466,7 +482,7 @@ class Plugin:
             decky.logger.exception("listening while the panel is open")
         finally:
             ears.close()
-            self.held = []
+            self.held, self.sticks = [], [0, 0, 0, 0]
 
     @parents_only(False)
     @ours_only(False)
@@ -550,9 +566,11 @@ class Plugin:
         """What was found out on this handheld."""
         return self.settings["check"] if self.settings["check"].get("on") == self.model else {}
 
+    def _known(self):
+        return [b for some in (self.gear.back or {}).values() for b in some]
+
     def _learned(self):
-        known = [b for some in (self.gear.back or {}).values() for b in some]
-        return check.learned(self._checked().get("names", {}), known)
+        return check.learned(self._checked().get("names", {}), self._known())
 
     def _learn(self, names):
         self.learned = names
@@ -612,7 +630,8 @@ class Plugin:
 
     @parents_only(False)
     async def check_names(self, names: dict):
-        """What each back button is on this handheld. None: it does nothing."""
+        """What each back button is on this handheld. None: it does nothing. One that is missing was not found."""
+        names = {**{b: b for b in self._known() if b in self.seen and b not in names.values()}, **names}
         self.settings["check"] = check.clean({**self._checked(), "on": self.model, "names": names})
         self._save()
         self._event("names", **self.settings["check"].get("names", {}))
@@ -737,7 +756,7 @@ class Plugin:
                 "now": {"buttons_ok": self.buttons_ok, "whose buttons": "ours" if s["mine"] else "still Glowy's", "handover": self.glowy, "controllers' batteries": self.cells.now},
                 "the test": {k: f"{'works' if v['ok'] else 'does not work'}, {v['way']}" if k in check.PARTS else v for k, v in self._checked().items()},
                 "back buttons": self._in_use(), "games with their own": {"how many": len(s["games"])},
-                "controller settings": await self.read_pad(), "chosen here": s["pad"], "how the last changes went": self.controls.how,
+                "controller settings": await self.read_pad(), "chosen here": s["pad"], "how the last changes went": self.controls.how, "what came along with RB": sorted(self.rb),
                 "InputPlumber": {**await asyncio.to_thread(self.reconnect.describe), **await asyncio.to_thread(self.plumber.describe)},
                 "other plugins": self.rivals}
         text = await asyncio.to_thread(report.write, self.s, data, list(self.events), self.gear.usb)

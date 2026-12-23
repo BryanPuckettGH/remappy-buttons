@@ -8,6 +8,8 @@ export type Jobs = Record<string, string>;
 export type Frame = {
   /** The back buttons that are pressed now. */
   held: string[];
+  /** How far the sticks are moved, each from -4 to 4: left across and down, right across and down. */
+  sticks: number[];
   /** The batteries in the controllers. A side that is asleep is missing. `loose`: not charging. */
   cells: Partial<Record<Side, { pct: number; loose: boolean }>>;
 };
@@ -28,6 +30,8 @@ export type Can = {
   more_jobs: boolean;
   controls: (keyof Pad)[];
   detach: boolean;
+  /** Buttons on the right that send the same as another one: {M1: "rb"}. */
+  twins: Record<string, string>;
   /** The controllers say themselves which back button is pressed, also when it has a job. */
   hears: boolean;
   /** Steam gives the back buttons their jobs, so this app does not. */

@@ -66,7 +66,7 @@ Glowy keeps your lights and startup movies. Settings you saved to a file in Glow
 
 ## What it does
 
-**Back buttons** can take over another button, a direction of a stick, Steam's menu, the quick menu or a screenshot. Or do nothing at all, when you keep pressing them by accident. On the original Legion Go that is Y1, Y2, Y3, M2 and M3. The jobs go through SteamOS itself, so nothing is stored in the controllers.
+**Back buttons** can take over another button, a direction of a stick, Steam's menu, the quick menu or a screenshot. Or do nothing at all, when you keep pressing them by accident. On the original Legion Go that is Y1, Y2, Y3, M2 and M3. M1 clicks on its own there, but the controllers send the same signal for it as for RB, so it does what RB does. A button that the test does not find on your handheld is left out. The jobs go through SteamOS itself, so nothing is stored in the controllers.
 
 **The picture at the top** shows what every button does right now. A button lights up there when you press it, on the Legion Go also the ones on the front and the wheel.
 

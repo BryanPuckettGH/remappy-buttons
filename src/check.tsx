@@ -124,7 +124,7 @@ function CheckWindow({ state, closeModal, close, end }: { state: State; closeMod
     if (asked === null) return;
     if (b === asked) return name(asked, b);
     if (!all.includes(b)) {
-      if (!/^(up|down|left|right)$/.test(b) && calm()) setHint(C.wrong(buttonName(b, state.device), asked));      // the arrows only look for an answer here
+      if (!/^(up|down|left|right)$/.test(b) && calm()) setHint(C.wrong(buttonName(b, state.can), asked));      // the arrows only look for an answer here
       return;
     }
     const twice = all.find((x) => x !== asked && names[x] === b);
@@ -231,7 +231,7 @@ function CheckWindow({ state, closeModal, close, end }: { state: State; closeMod
               <div style={{ marginTop: 8 }}>
                 <div className="rb-found">{(state.can.remap ? all : []).map((b) => line(b, !!names[b], b, !(b in names) ? C.lostIs : names[b] === null ? C.deadIs : names[b] === b ? C.found : C.swapped(names[b]!)))}</div>
                 {(Object.keys(results) as Part[]).map((part) => line(part, results[part]!.ok, C.parts[part], results[part]!.ok ? C.works : part === "levels" ? C.same : C.fails))}
-                <div className="rb-note" style={{ marginTop: 8, fontSize: 13 }}>{bad ? C.badHelp : C.goodHelp}</div>
+                <div className="rb-note" style={{ marginTop: 8, fontSize: 13 }}>{bad ? C.badHelp : C.goodHelp}{all.some((b) => !names[b]) && ` ${C.leftOut}`}</div>
               </div>
             ) : <div className="rb-big" style={{ textAlign: "center", minHeight: 24 }}>{view.text}</div>}
             {stage === "levels" && pad.note}

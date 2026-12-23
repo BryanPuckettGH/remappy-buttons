@@ -51,6 +51,8 @@ export const zh: Strings = {
     nothing: "什么都不做",
     failed: "手柄没有回应。装好后再试一次。",
     again: "没有成功。过一会儿再试一次。",
+    same: (b) => `与 ${b} 相同`,
+    sameHelp: (b, other) => `${b} 按下时有自己的手感，但手柄发送的信号和 ${other} 一样，所以两者的作用总是相同。`,
     steam: "Steam 自己的手柄设置也可以给这些按键换功能。如果你用那里的设置，这里请保持“默认”。",
     jobs: [
       ["按键", [["a", "A"], ["b", "B"], ["x", "X"], ["y", "Y"], ["view", "视图"], ["menu", "菜单"]]],
@@ -149,7 +151,8 @@ export const zh: Strings = {
     good: "一切正常。要保存吗？", goodHelp: "应用会为你的掌机记住这些。", save: "保存", restart: "重新开始",
     bad: "还不是全都正常。要保存吗？", send: "保存并发送报告",
     badHelp: "报告有助于修复。你会先看到它，没有你同意不会发送任何东西。",
-    found: "已找到", swapped: (was) => `收到的是 ${was}，已记住`, deadIs: "没有反应", lostIs: "没找到", works: "正常", fails: "还不行",
+    leftOut: "按一下被隐藏的按键，它就会重新出现。",
+    found: "已找到", swapped: (was) => `收到的是 ${was}，已记住`, deadIs: "没有反应，已隐藏", lostIs: "没找到，已隐藏", works: "正常", fails: "还不行",
     open: "测试你的按键", openHelp: "只要一分钟", openGood: "全都正常", openBad: "有些不正常",
     parts: { buttons: "换的功能能收到", shake: "振动", levels: "振动强度" },
   },

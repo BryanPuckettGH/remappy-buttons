@@ -9,6 +9,8 @@ import os
 import struct
 import time
 
+from .pad import tilt
+
 EVENT = struct.Struct("llHHi")             # struct input_event on 64-bit Linux
 KEY, ABS = 1, 3
 SOUTH = 0x130
@@ -20,6 +22,7 @@ DECK = {8: ("rt", "lt", "rb", "lb", "y", "b", "x", "a"), 9: ("up", "right", "lef
         10: ("R5",) + (None,) * 5 + ("l3", None), 11: (None, None, "r3"), 13: (None, "L4", "R4"), 14: (None, None, "quick")}
 # A back button without a job arrives there under the name it has on a Steam Deck.
 PADDLES = {"LeftPaddle1": "L4", "LeftPaddle2": "L5", "RightPaddle1": "R4", "RightPaddle2": "R5"}
+STICKS = {0: 0, 1: 1, 3: 2, 4: 3}         # as in pad.py: left across and down, right across and down
 LOOK_AGAIN_S = 5
 
 
@@ -54,12 +57,13 @@ class Gamepad:
         self.open = {}                     # node: (kind, file number)
         self.held = set()
         self.pressed = set()
+        self.sticks = (0, 0, 0, 0)
         self.look_at = 0.0
 
     def close(self):
         for _, fd in self.open.values():
             os.close(fd)
-        self.open, self.held = {}, set()
+        self.open, self.held, self.sticks = {}, set(), (0, 0, 0, 0)
 
     def _look(self, now):
         if now < self.look_at:
@@ -99,12 +103,18 @@ class Gamepad:
         if len(r) < 56 or r[0] != 1 or r[2] != 9:
             return
         self._press({n for byte, names in DECK.items() for bit, n in enumerate(names) if n and r[byte] >> bit & 1})
+        lx, ly, rx, ry = struct.unpack_from("<4h", r, 48)                  # up counts as more there
+        self.sticks = tuple(tilt(v / 32767) for v in (lx, -ly, rx, -ry))
 
     def _xbox(self, data):
         for at in range(0, len(data) - EVENT.size + 1, EVENT.size):
             _, _, kind, code, value = EVENT.unpack_from(data, at)
             if kind == KEY and code in KEYS:
                 self._press(self.held | {KEYS[code]} if value else self.held - {KEYS[code]})
+            elif kind == ABS and code in STICKS:
+                now = list(self.sticks)
+                now[STICKS[code]] = tilt(value / 32767)
+                self.sticks = tuple(now)
             elif kind == ABS and code in ARROWS:
                 one, other = ARROWS[code]
                 held = self.held - {one, other}

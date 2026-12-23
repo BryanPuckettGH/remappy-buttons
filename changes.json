@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.2.0",
+    "date": "2026-12-22",
+    "changes": [
+      "The sticks move in the picture when you move them.",
+      "The picture of the original Legion Go shows M1 too. It clicks on its own, but the controllers send the same signal for it as for RB, so it always does what RB does.",
+      "A back button that the test does not find on your handheld is left out. If you press it, it comes back."
+    ]
+  },
+  {
     "version": "1.1.1",
     "date": "2026-12-22",
     "changes": [

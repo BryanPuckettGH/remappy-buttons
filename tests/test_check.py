@@ -166,6 +166,28 @@ def test_swapped_buttons_get_the_jobs_that_were_meant(app, monkeypatch):
     assert ip.profiles[0] == ITS_OWN
 
 
+def test_a_button_that_is_not_there_is_left_out_until_somebody_presses_it(app, monkeypatch):
+    ip, (main, s) = Pretend(monkeypatch), app
+
+    async def job(p):
+        async def right():
+            return (await p.get_state())["can"]["back"]["right"]
+        assert await until(lambda: p.plumber.path) and await right() == ["Y3", "M2", "M3"]
+        assert (await p.get_state())["can"]["twins"] == {"M1": "rb"}
+        assert await p.check_names({"Y1": None}) and await right() == ["Y3", "M2", "M3"]          # nothing was found: that says nothing
+        found = {"Y1": "Y1", "Y2": "Y2", "Y3": "Y3", "M2": "M2"}
+        for lost in ({"M1": None, "M3": None}, {}):                                                # as 1.1.0 saved it, and "I can't find it"
+            assert await p.check_names({**found, **lost}) and await right() == ["Y3", "M2"]
+        assert not await p.set_button("M3", "a") and await p.check_buttons("plumber")
+        assert "South" not in jobs(ip.profiles[0]).get("RightPaddle2", []) and await p.check_end()
+        with open(f"{s.root}/dev/inputplumber/sources/hidraw1", "ab") as f:
+            f.write(report(["M3"]))
+        assert await until(lambda: "M3" in p.held) and await right() == ["Y3", "M2", "M3"]
+        assert await p.check_names(found) and await right() == ["Y3", "M2", "M3"]                  # the test did not ask for it
+        assert await p.set_button("M3", "a")
+    run(app, job)
+
+
 # ---------------------------------------------------------------- vibration
 class Busy:
     """Controllers that are busy after a change of how the vibration feels: the driver says no, and is wrong."""

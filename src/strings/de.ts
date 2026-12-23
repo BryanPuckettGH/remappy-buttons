@@ -51,6 +51,8 @@ export const de: Strings = {
     nothing: "Nichts",
     failed: "Die Controller haben nicht geantwortet. Steck sie an und versuch es noch einmal.",
     again: "Das hat nicht geklappt. Versuch es gleich noch einmal.",
+    same: (b) => `Wie ${b}`,
+    sameHelp: (b, other) => `${b} klickt zwar einzeln, aber die Controller senden dafür dasselbe Signal wie für ${other}. Darum tun beide immer dasselbe.`,
     steam: "Auch Steams eigene Controller-Einstellungen können diesen Tasten Aufgaben geben. Wenn du die benutzt, lass sie hier auf Normal.",
     jobs: [
       ["Tasten", [["a", "A"], ["b", "B"], ["x", "X"], ["y", "Y"], ["view", "Ansicht"], ["menu", "Menü"]]],
@@ -149,7 +151,8 @@ export const de: Strings = {
     good: "Alles geht. Speichern?", goodHelp: "Die App merkt sich das für dein Gerät.", save: "Speichern", restart: "Von vorn",
     bad: "Noch geht nicht alles. Speichern?", send: "Speichern und Bericht senden",
     badHelp: "Ein Bericht hilft beim Reparieren. Du siehst ihn zuerst, und ohne dich wird nichts gesendet.",
-    found: "gefunden", swapped: (was) => `kommt als ${was} an, gemerkt`, deadIs: "tut nichts", lostIs: "nicht gefunden", works: "geht", fails: "geht noch nicht",
+    leftOut: "Drückst du eine weggelassene Taste, kommt sie zurück.",
+    found: "gefunden", swapped: (was) => `kommt als ${was} an, gemerkt`, deadIs: "tut nichts, weggelassen", lostIs: "nicht gefunden, weggelassen", works: "geht", fails: "geht noch nicht",
     open: "Teste deine Tasten", openHelp: "Dauert eine Minute", openGood: "Alles ging", openBad: "Etwas ging nicht",
     parts: { buttons: "Eine andere Aufgabe kommt an", shake: "Vibration", levels: "Stärke der Vibration" },
   },

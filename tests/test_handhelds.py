@@ -192,7 +192,7 @@ def test_the_pretend_xbox_gamepad_is_heard_and_other_people_s_are_not(on, tmp_pa
         for kind, code, value in ((1, 0x133, 1), (3, 1, -32768), (3, 16, 1)):       # x, a stick, right
             f.write(EVENT.pack(0, 0, kind, code, value))
     g.poll(6.0)
-    assert g.held == {"x", "right"}
+    assert g.held == {"x", "right"} and g.sticks == (0, -4, 0, 0)          # up
     g.close()
 
 

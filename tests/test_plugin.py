@@ -208,6 +208,26 @@ def test_controllers_reconnect(app):
 
 
 # ---------------------------------------------------------------- the picture in the panel
+def test_the_sticks_move(app):
+    main, s = app
+
+    def move(*sticks, buttons=()):
+        with open(f"{s.root}/dev/inputplumber/sources/hidraw1", "ab") as f:
+            f.write(report(buttons, sticks))
+
+    async def job(p):
+        await p.get_frame()
+        await asyncio.sleep(0.2)
+        decky.emitted.clear()
+        move(128, 0, 255, 140)                                       # left one up, right one to the right
+        assert await until(lambda: decky.emitted == [("remappy_sticks", [0, -4, 4, 0])])
+        assert (await p.get_frame())["sticks"] == [0, -4, 4, 0]
+        move(120, 131, 128, 128, buttons=["rb"])                     # at rest, never quite in the middle
+        assert await until(lambda: ("remappy_sticks", [0, 0, 0, 0]) in decky.emitted and p.held == ["rb"])
+        assert "== what came along with RB" in (await p._report())[1] and len(p.rb) == 1
+    run(app, job)
+
+
 def test_a_pressed_back_button_lights_up(app, monkeypatch):
     main, s = app
     monkeypatch.setattr(main, "PANEL_S", 0.6)

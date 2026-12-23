@@ -107,6 +107,7 @@ const CSS = `
 .rb-screen .many .rb-key { padding: 1px 0; font-size: 10px; }
 .rb-spot.held { color: #fff; }
 .rb-spot.ask .rb-key, .rb-asked { animation: rb-ask 1s ease-in-out infinite; }
+.rb-stick { transition: transform 60ms linear; }
 @keyframes rb-ask { 50% { background: var(--accent); color: #0a2318; opacity: .75; } }
 .rb-ask { display: flex; align-items: center; gap: 20px; padding: 8px 14px 8px 8px; border-radius: 12px; background: var(--accent-soft); }
 .rb-ask .rb-go { flex: none; width: 46%; }
@@ -146,7 +147,8 @@ const CSS = `
 .rb-tile .rb-key { flex: none; color: #fff; }
 .rb-tile .rb-key.set { color: #0a2318; }
 .rb-tile.on { background: var(--accent-soft); border-color: var(--accent); color: #fff; }
-.rb-tile.gpfocus, .rb-tile:hover { outline: 2px solid #fff; }
+.rb-tile.rb-twin { background: none; border-style: dashed; opacity: .75; }
+.rb-tile.gpfocus, .rb-tile:not(.rb-twin):hover { outline: 2px solid #fff; }
 .rb-jobs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; margin: 6px 0 10px; }
 .rb-jobs .rb-press { flex: none; }
 .rb-phone { display: flex; align-items: flex-start; gap: 22px; margin-top: 6px; }

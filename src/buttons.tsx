@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FaWaveSquare } from "react-icons/fa";
 import { api, type Pad, type State } from "./api";
 import { jobName } from "./jobs";
+import { sideOf } from "./picture";
 import { shake } from "./steam";
 import { T } from "./strings";
 import { ACCENT, Styles } from "./styles";
@@ -82,7 +83,9 @@ export function BackButtons({ state, act, show }: { state: State; act: Act; show
           {(["left", "right"] as const).map((side) => (
             <Focusable key={side} className="rb-side" flow-children="column">
               <div className="rb-metric-label">{(can.detach ? B.sides : B.plain)[side]}</div>
-              {can.back[side]?.map((b) => (
+              {sideOf(can, side).map((b) => can.twins[b] ? (
+                <div key={b} className="rb-tile rb-twin"><span className="rb-key">{b}</span><span>{B.same(jobName(can.twins[b]))}</span></div>
+              ) : (
                 <Tap key={b} className={`rb-tile${state.buttons[b] ? " on" : ""}`} press={() => open(b)}>
                   <span className={`rb-key${state.buttons[b] ? " set" : ""}`}>{b}</span>
                   <span>{jobName(state.buttons[b])}</span>
@@ -92,6 +95,7 @@ export function BackButtons({ state, act, show }: { state: State; act: Act; show
           ))}
         </Focusable>
       </Row>
+      {can.back.right?.length ? Object.entries(can.twins).map(([b, other]) => <Note key={b}>{B.sameHelp(b, jobName(other))}</Note>) : null}
       <Note>
         {can.more_jobs && B.steam}
       </Note>
