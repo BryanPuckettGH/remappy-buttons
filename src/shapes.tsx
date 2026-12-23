@@ -79,8 +79,9 @@ const TOP: Record<string, [x: number, y: number]> = { lb: [24, 2], lt: [44, 2], 
 const ARROWS: Record<string, [x: number, y: number, w: number, h: number]> = { up: [-3.5, -10.5, 7, 8], down: [-3.5, 2.5, 7, 8], left: [-10.5, -3.5, 8, 7], right: [2.5, -3.5, 8, 7] };
 const LETTERS: Record<string, Point> = { y: [0, -8], a: [0, 8], x: [-8, 0], b: [8, 0] };
 
-/** The back of the handheld, after the drawing in Lenovo's user guide. `lit`: found or pressed. `ask`: the one that is asked for. */
-export function Behind({ shape: s, lit, ask, title }: { shape: Shape; lit: string[]; ask: string; title: string }) {
+/** The back of the handheld, after the drawing in Lenovo's user guide. `lit`: found or pressed. `ask`: the one that is asked for.
+ * `all`: the ones that this handheld has. */
+export function Behind({ shape: s, lit, ask, title, all }: { shape: Shape; lit: string[]; ask: string; title: string; all: string[] }) {
   return (
     <>
       <g fill="#141417" stroke="#4a4a52">{s.body.map((d) => <path key={d} d={d} />)}</g>
@@ -89,7 +90,7 @@ export function Behind({ shape: s, lit, ask, title }: { shape: Shape; lit: strin
       <rect x="68" y="60" width="164" height="64" fill={DEEP} stroke={LINE} />
       <text x="150" y="95" fontSize="9" fontWeight="700" textAnchor="middle" fill="#b9b9c2">{title}</text>
       <rect x="46" y="22" width="7" height="11" rx="2" fill={lit.includes("wheel") ? LIT : LINE} />
-      {Object.entries(s.behind ?? {}).map(([b, [x, y, w, h]]) => (
+      {Object.entries(s.behind ?? {}).filter(([b]) => all.includes(b)).map(([b, [x, y, w, h]]) => (
         <g key={b}>
           {ask === b && <rect x={x - 3} y={y - 3} width={w + 6} height={h + 6} rx="5" fill="none" stroke="#fff" strokeWidth="1.8" className={lit.includes(b) ? undefined : "rb-asked"} />}
           <rect x={x} y={y} width={w} height={h} rx="3" fill={ask === b ? LIT : lit.includes(b) ? "#24513d" : LINE} />

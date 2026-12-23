@@ -73,6 +73,8 @@ export type State = {
   tested: boolean;
   /** The known ways to give a back button a job, the usual one first. */
   ways: string[];
+  /** Are there buttons that are not shown, because this handheld does not have them? */
+  left_out: boolean;
   /** Nobody has read the welcome window on this handheld yet. */
   welcome: boolean;
   /** One of our other apps has asked already whether this is the right handheld. */
@@ -87,6 +89,9 @@ export const api = {
   getState: callable<[scope: Scope], State>("get_state"),
   getFrame: callable<[], Frame>("get_frame"),
   setButton: callable<[button: string, job: string | null, scope: Scope, appid: number | null], boolean>("set_button"),
+  /** There is no such button on this handheld. */
+  leaveOut: callable<[button: string], boolean>("leave_out"),
+  bringBack: callable<[], boolean>("bring_back"),
   forgetGame: callable<[appid: string], boolean>("forget_game"),
   setReconnect: callable<[on: boolean], boolean>("set_reconnect"),
   connectControllers: callable<[], boolean>("connect_controllers"),

@@ -96,6 +96,7 @@ class Plugin:
         self.seen_at = -1e9
         self.reconnect = Reconnect(self.s, "/sys/bus/hid/devices/*:17EF:61E*/rumble_intensity" if self.gear.detach else None, decky.logger.info)
         self.plumber = Plumber(self.gear.back, self.reconnect.running, decky.logger.info)
+        self._without_m3()
         self.learned = self._learned()             # back buttons that arrive under another name here, see check.py
         self.plumber.learn(self.learned)
         self.pad = {}                 # the controllers' own settings, as last read
@@ -104,7 +105,7 @@ class Plugin:
         self.button_way = self._way("buttons")
         self.trying = self.listening = None        # the jobs of the back buttons while they are being checked
         self.feeling, self.held, self.sticks = None, [], [0, 0, 0, 0]         # the task that listens while the panel is open, and what it heard
-        self.seen, self.rb = set(), set()          # every button that was pressed since the start, and see pad.py
+        self.rb = set()               # see pad.py
         self.glowy = None             # how far the handover is
         self.stopping = False
         self.buttons_lock, self.pad_lock = asyncio.Lock(), asyncio.Lock()
@@ -259,9 +260,46 @@ class Plugin:
         return {**can, "back": {side: [b for b in some if b not in lost] for side, some in can["back"].items()}}
 
     def _lost(self):
-        """Buttons that the test did not find on this handheld. They are left out until somebody presses one."""
-        names = self._checked().get("names", {})
-        return {b for b in self._known() if not names.get(b) and b not in self.settings["buttons"]} if any(names.values()) else set()
+        """Buttons that are not on this handheld: the owner says so, or the test did not find them. What the owner
+        says counts for more than any signal, so they stay away until `bring_back`."""
+        checked = self._checked()
+        names = checked.get("names", {})
+        return set(checked.get("gone", [])) | ({b for b in self._known() if not names.get(b) and b not in self.settings["buttons"]} if any(names.values()) else set())
+
+    def _without_m3(self):
+        """Once: 1.2.0 and 1.2.1 brought M3 back on the original Legion Go as soon as its signal was heard, although
+        the owner of a real one says there is no such button. Not where it was given a job."""
+        checked = self._checked()
+        if self.device["id"] == "go1" and "names" in checked and "gone" not in checked:
+            used = any("M3" in jobs for jobs in (self.settings["buttons"], *(g["buttons"] for g in self.settings["games"].values())))
+            checked["gone"] = [] if used else ["M3"]
+            self._save()
+
+    @parents_only(False)
+    @ours_only(False)
+    async def leave_out(self, button: str):
+        """There is no such button on this handheld. It loses its jobs too."""
+        if button not in self._known():
+            return False
+        for own in (self.settings["buttons"], *(g["buttons"] for g in self.settings["games"].values())):
+            own.pop(button, None)
+        checked = self._checked()
+        self.settings["check"] = {**checked, "on": self.model, "gone": sorted({*checked.get("gone", []), button})}
+        self._save()
+        self._event("left_out", button=button)
+        await self._apply_buttons()
+        return True
+
+    @parents_only(False)
+    async def bring_back(self):
+        """All that were left out can be seen again, and the test asks for them again."""
+        checked = self._checked()
+        names = checked.get("names")
+        self.settings["check"] = {**checked, "on": self.model, "gone": [],
+                                  **({"names": {b: names.get(b) or self.learned.get(b, b) for b in self._known()}} if names else {})}
+        self._save()
+        self._event("brought_back")
+        return True
 
     # ------------------------------------------------------------ watching
     async def _watch(self):
@@ -433,7 +471,7 @@ class Plugin:
             "sisters": {key: n and {"name": n, "on": self.plugins[n]["on"]} for key, n in others.items()},
             "frame": self._frame(),
             "check": {part: done["ok"] for part, done in self._checked().items() if part in check.PARTS},
-            "ways": self._button_ways(), "tested": "names" in self._checked(),
+            "ways": self._button_ways(), "tested": "names" in self._checked(), "left_out": bool(self._lost()),
             "welcome": s["welcomed"] != self.model, "asked": self.model in greeted,
             "kid": self.kid.view() if self._kid_mode() else NO_KID,
         }
@@ -462,12 +500,7 @@ class Plugin:
                     label = {name: b for b, name in self.learned.items()}
                 else:                          # or Steam's gamepad does, as long as the button has no job here
                     label = {PADDLES[source]: b for b, source in self.plumber.offers.items() if source in PADDLES}
-                held = sorted({label.get(name, name) for name in heard})
-                self.seen |= set(held)
-                for b in self._lost() & set(held):                  # so there is one
-                    self.settings["check"]["names"][b] = b
-                    self._save()
-                    self._event("found", button=b)
+                held = sorted({label.get(name, name) for name in heard} - self._lost())
                 if list(ears.sticks) != self.sticks:
                     self.sticks = list(ears.sticks)
                     await decky.emit("remappy_sticks", self.sticks)
@@ -631,8 +664,8 @@ class Plugin:
     @parents_only(False)
     async def check_names(self, names: dict):
         """What each back button is on this handheld. None: it does nothing. One that is missing was not found."""
-        names = {**{b: b for b in self._known() if b in self.seen and b not in names.values()}, **names}
-        self.settings["check"] = check.clean({**self._checked(), "on": self.model, "names": names})
+        checked = self._checked()
+        self.settings["check"] = check.clean({**checked, "on": self.model, "names": names, "gone": checked.get("gone", [])})
         self._save()
         self._event("names", **self.settings["check"].get("names", {}))
         await self.check_end()

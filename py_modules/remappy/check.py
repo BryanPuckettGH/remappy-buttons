@@ -30,6 +30,8 @@ def clean(raw):
         got = raw.get(part)
         if isinstance(got, dict) and isinstance(got.get("ok"), bool):
             out[part] = {"ok": got["ok"], "way": got["way"] if isinstance(got.get("way"), str) else None}
+    if isinstance(raw.get("gone"), list):          # buttons that the owner says are not there
+        out["gone"] = [b for b in raw["gone"] if isinstance(b, str)]
     if isinstance(raw.get("names"), dict):
         out["names"] = {str(b): name if isinstance(name, str) else None for b, name in raw["names"].items()}
     return out

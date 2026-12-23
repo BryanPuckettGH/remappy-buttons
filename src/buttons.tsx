@@ -11,7 +11,7 @@ import { Item, Note, Press, Row, Tabs, Tap, Toggle, type Act } from "./ui";
 
 const B = T.buttons;
 
-function JobModal({ button, now, more, closeModal, close, use }: { button: string; now?: string; more: boolean; closeModal?: () => void; close: () => void; use: (job: string | null) => void }) {
+function JobModal({ button, now, more, closeModal, close, use, gone }: { button: string; now?: string; more: boolean; closeModal?: () => void; close: () => void; use: (job: string | null) => void; gone: () => void }) {
   const leave = closeModal ?? close;
   const pick = (job: string | null) => {
     leave();
@@ -24,6 +24,7 @@ function JobModal({ button, now, more, closeModal, close, use }: { button: strin
         <Focusable className="rb-buttons" flow-children="row">
           <Press on={!now} onPress={() => pick(null)}>{`${B.normal}: ${B.normalHelp.toLowerCase()}`}</Press>
           {more && <Press on={now === "nothing"} onPress={() => pick("nothing")}>{B.nothing}</Press>}
+          <Press onPress={() => (leave(), gone())}>{B.gone(button)}</Press>
         </Focusable>
         {B.jobs.filter(([, jobs]) => more || jobs[0][0] !== "steam").map(([group, jobs]) => (
           <div key={group}>
@@ -71,7 +72,7 @@ export function BackButtons({ state, act, show }: { state: State; act: Act; show
         await api.setButton(button, job, state.scope, state.game.appid);     // a missing answer is shown below, not here
       });
       const modal: { Close: () => void } = showModal(
-        <JobModal button={button} now={state.buttons[button]} more={can.more_jobs} close={() => modal.Close()} use={use} />, window, { strTitle: B.pick(button) });
+        <JobModal button={button} now={state.buttons[button]} more={can.more_jobs} close={() => modal.Close()} use={use} gone={() => void act(() => api.leaveOut(button))} />, window, { strTitle: B.pick(button) });
     });
   return (
     <>

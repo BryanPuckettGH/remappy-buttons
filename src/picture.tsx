@@ -71,7 +71,7 @@ export function Picture({ state, held, ask, done, sign, children }: {
   return (
     <div className="rb-go">
       <svg viewBox={`0 0 300 ${high}`}>
-        {behind ? <Behind shape={shape} lit={[...held, ...(done ?? [])]} ask={behind} title={T.check.behind} /> : <Shell shape={shape} held={lit} ask={ask} sticks={sticks} />}
+        {behind ? <Behind shape={shape} lit={[...held, ...(done ?? [])]} ask={behind} title={T.check.behind} all={[...sideOf(can, "left"), ...sideOf(can, "right")]} /> : <Shell shape={shape} held={lit} ask={ask} sticks={sticks} />}
       </svg>
       {!behind && <div className="rb-screen" style={{ left: `${x / 3}%`, width: `${w / 3}%`, top: `${(100 * y) / high}%`, height: `${(100 * h) / high}%` }}>
         {children ?? (["left", "right"] as const).map((side) => (

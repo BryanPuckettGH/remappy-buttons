@@ -28,7 +28,7 @@ export function toCheck(state: State): Step[] {
   const { can, handover, pad } = state;
   if (handover !== "mine") return [];
   const levels = pad.rumble !== undefined || pad.strength !== undefined;
-  return [...(can.remap ? [...backs(state).map((ask) => ({ ask })), "job" as const] : []), ...(can.remap || vibrates(can) ? [levels ? ("levels" as const) : ("shake" as const)] : [])];
+  return [...(can.remap && backs(state).length ? [...backs(state).map((ask) => ({ ask })), "job" as const] : []), ...(can.remap || vibrates(can) ? [levels ? ("levels" as const) : ("shake" as const)] : [])];
 }
 
 /** Where is it? Only a Legion Go has the names written on the buttons. */

@@ -1,5 +1,5 @@
 // Which handheld this is: the welcome, and picking it by hand when the app does not recognize it.
-import { FaClipboardCheck, FaGamepad, FaSlidersH, FaTabletAlt, FaWaveSquare } from "react-icons/fa";
+import { FaClipboardCheck, FaGamepad, FaSlidersH, FaTabletAlt, FaUndo, FaWaveSquare } from "react-icons/fa";
 import { api, vibrates, type State } from "./api";
 import { openCheck, toCheck } from "./check";
 import { RemappyLogo } from "./logo";
@@ -59,6 +59,7 @@ export function HandheldGroup({ state, act, refresh }: { state: State; act: Act;
           <Item opens icon={<FaClipboardCheck size={15} color={ACCENT} />} title={T.check.open} text={!answers.length ? T.check.openHelp : answers.includes(false) ? T.check.openBad : T.check.openGood}
             press={() => void act(async () => openCheck(state, again))} />
         )}
+        {state.left_out && <Item icon={<FaUndo size={13} color={ACCENT} />} title={T.buttons.bringBack} text={T.buttons.bringBackHelp} press={() => void act(() => api.bringBack())} />}
       </Row>
     </Group>
   );
