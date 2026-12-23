@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FaCheck } from "react-icons/fa";
 import { api, type Side, type State } from "./api";
 import { jobName } from "./jobs";
-import { Shell, shapeOf } from "./shapes";
+import { Behind, Shell, shapeOf } from "./shapes";
 import { T } from "./strings";
 
 /** The buttons of one side in the order of their names, also those that send the same as another one. */
@@ -66,24 +66,25 @@ export function Picture({ state, held, ask, done, sign, children }: {
   const high = shape.high ?? 116;
   const [x, y, w, h] = shape.screen;
   const sticks = useSticks();
+  const behind = ask && shape.behind?.[ask] ? ask : undefined;
   const lit = [...held, ...Object.keys(can.twins).filter((b) => held.includes(can.twins[b]))];
   return (
     <div className="rb-go">
       <svg viewBox={`0 0 300 ${high}`}>
-        <Shell shape={shape} held={lit} ask={ask} sticks={sticks} />
+        {behind ? <Behind shape={shape} lit={[...held, ...(done ?? [])]} ask={behind} title={T.check.behind} /> : <Shell shape={shape} held={lit} ask={ask} sticks={sticks} />}
       </svg>
-      <div className="rb-screen" style={{ left: `${x / 3}%`, width: `${w / 3}%`, top: `${(100 * y) / high}%`, height: `${(100 * h) / high}%` }}>
+      {!behind && <div className="rb-screen" style={{ left: `${x / 3}%`, width: `${w / 3}%`, top: `${(100 * y) / high}%`, height: `${(100 * h) / high}%` }}>
         {children ?? (["left", "right"] as const).map((side) => (
           <div key={side} className={`${side}${sideOf(can, side).length > 3 ? " many" : ""}`}>
             {sideOf(can, side).map((b) => (
               <span key={b} className={`rb-spot${lit.includes(b) ? " held" : ""}${ask === b ? " ask" : ""}`}>
                 <span className={`rb-key${done ? (done.includes(b) ? " set" : "") : state.buttons[b] ? " set" : ""}`}>{b}</span>
-                <i>{done?.includes(b) ? <FaCheck size={10} color="#7ee08a" /> : can.twins[b] ? `= ${jobName(can.twins[b])}` : sign?.(b)}</i>
+                <i>{done?.includes(b) ? <FaCheck size={10} color="#7ee08a" /> : sign?.(b)}</i>
               </span>
             ))}
           </div>
         ))}
-      </div>
+      </div>}
     </div>
   );
 }

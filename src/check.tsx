@@ -34,7 +34,7 @@ export function toCheck(state: State): Step[] {
 /** Where is it? Only a Legion Go has the names written on the buttons. */
 function where({ can, device }: State, b: string): string {
   const side = can.back.left?.includes(b) ? "left" : "right";
-  if (device.id === "go1" && b === "M3") return C.where.wheel;
+  if (device.id === "go1" && b === "M3") return C.where.beside;
   if (device.id === "go1" || device.id === "go2") return b === "M2" || b === "M1" ? C.where.edge : C.where[side];
   const some = can.back[side] ?? [];
   return some.length !== 2 ? C.where[side] : C.where[`${side}${some[0] === b ? "Upper" : "Lower"}`];
@@ -215,7 +215,7 @@ function CheckWindow({ state, closeModal, close, end }: { state: State; closeMod
         {stage === "names" || stage === "job" ? (
           // It can be pressed, so that a press of A lands here and answers nothing by mistake.
           <Tap className="rb-ask" first press={() => undefined}>
-            <Picture state={state} held={held} ask={asked && !came ? asked : undefined} done={Object.keys(names).filter((b) => names[b])} />
+            <Picture state={state} held={held} ask={asked ?? undefined} done={Object.keys(names).filter((b) => names[b])} />
             <div className="grow">
               <div className="rb-big">{view.say}</div>
               <div className={`rb-say${came ? " came" : hint ? " hint" : ""}`}>{came && <FaCheck size={13} />} {view.text}</div>

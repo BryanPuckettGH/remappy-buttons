@@ -1,6 +1,6 @@
 {
   "name": "remappy-buttons",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Back buttons, vibration and touchpad for handhelds with SteamOS: Legion Go, ROG Ally, MSI Claw and more",
   "repository": {
     "type": "git",

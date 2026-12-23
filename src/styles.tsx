@@ -106,9 +106,11 @@ const CSS = `
 .rb-screen .many .rb-spot { height: 16px; }
 .rb-screen .many .rb-key { padding: 1px 0; font-size: 10px; }
 .rb-spot.held { color: #fff; }
-.rb-spot.ask .rb-key, .rb-asked { animation: rb-ask 1s ease-in-out infinite; }
+.rb-spot.ask .rb-key { background: var(--accent); color: #0a2318; animation: rb-ask 1s ease-in-out infinite; }
+.rb-asked { animation: rb-asked 1s ease-in-out infinite; }
 .rb-stick { transition: transform 60ms linear; }
-@keyframes rb-ask { 50% { background: var(--accent); color: #0a2318; opacity: .75; } }
+@keyframes rb-ask { 50% { box-shadow: 0 0 0 2px #fff; } }
+@keyframes rb-asked { 50% { opacity: .25; } }
 .rb-ask { display: flex; align-items: center; gap: 20px; padding: 8px 14px 8px 8px; border-radius: 12px; background: var(--accent-soft); }
 .rb-ask .rb-go { flex: none; width: 46%; }
 .rb-ask .grow { flex: 1; min-width: 0; }

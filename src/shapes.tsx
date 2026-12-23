@@ -12,6 +12,8 @@ type Shape = {
   small?: Record<string, [x: number, y: number, turn: number]>;
   /** Buttons on the side: from where to where. */
   edge?: Record<string, [x: number, y: number, long: number]>;
+  /** Where the buttons are on the back, seen from behind: the right controller is on the left then. */
+  behind?: Record<string, [x: number, y: number, w: number, h: number]>;
 };
 
 const LINE = "#3b3b42";
@@ -28,6 +30,7 @@ const go: Shape = {
   ],
   screen: [62, 11, 176, 108], left: [27, 31.5], right: [259, 54.5], round: 9, pad: [39, 54.5], keys: [270.5, 31.5], more: touchpad(248, 69.5, 26, 26.5),
   small: { legion_l: [43, 18, 45], legion_r: [257, 18, -45], menu: [39.5, 81.5, 0], view: [39.5, 94.5, 0] }, edge: { M1: [286, 23, 21], M2: [286, 49, 24] },
+  behind: { M3: [18, 50, 17, 23], Y3: [39, 50, 13, 23], Y1: [248, 50, 13, 23], Y2: [248, 76.5, 13, 23] },
 };
 /** The second one is rounder. */
 const go2: Shape = {
@@ -75,6 +78,27 @@ const LIT = "#62dfa0";
 const TOP: Record<string, [x: number, y: number]> = { lb: [24, 2], lt: [44, 2], rb: [276, 2], rt: [256, 2] };
 const ARROWS: Record<string, [x: number, y: number, w: number, h: number]> = { up: [-3.5, -10.5, 7, 8], down: [-3.5, 2.5, 7, 8], left: [-10.5, -3.5, 8, 7], right: [2.5, -3.5, 8, 7] };
 const LETTERS: Record<string, Point> = { y: [0, -8], a: [0, 8], x: [-8, 0], b: [8, 0] };
+
+/** The back of the handheld, after the drawing in Lenovo's user guide. `lit`: found or pressed. `ask`: the one that is asked for. */
+export function Behind({ shape: s, lit, ask, title }: { shape: Shape; lit: string[]; ask: string; title: string }) {
+  return (
+    <>
+      <g fill="#141417" stroke="#4a4a52">{s.body.map((d) => <path key={d} d={d} />)}</g>
+      <rect x="66" y="15" width="168" height="34" rx="2" fill={DEEP} stroke={LINE} />
+      {[20, 25, 30, 35, 40].map((y) => <path key={y} d={`M72 ${y + 2} H228`} stroke={LINE} strokeWidth="1.5" strokeDasharray="6 2" />)}
+      <rect x="68" y="60" width="164" height="64" fill={DEEP} stroke={LINE} />
+      <text x="150" y="95" fontSize="9" fontWeight="700" textAnchor="middle" fill="#b9b9c2">{title}</text>
+      <rect x="46" y="22" width="7" height="11" rx="2" fill={lit.includes("wheel") ? LIT : LINE} />
+      {Object.entries(s.behind ?? {}).map(([b, [x, y, w, h]]) => (
+        <g key={b}>
+          {ask === b && <rect x={x - 3} y={y - 3} width={w + 6} height={h + 6} rx="5" fill="none" stroke="#fff" strokeWidth="1.8" className={lit.includes(b) ? undefined : "rb-asked"} />}
+          <rect x={x} y={y} width={w} height={h} rx="3" fill={ask === b ? LIT : lit.includes(b) ? "#24513d" : LINE} />
+          <text x={x + w / 2} y={y + h / 2 + 2.6} fontSize="7.5" fontWeight="700" textAnchor="middle" fill={ask === b ? "#0a2318" : "#e4e4ea"}>{b}</text>
+        </g>
+      ))}
+    </>
+  );
+}
 
 /** The handheld from the front. `held`: what is pressed, which lights up. `ask`: the one that is asked for.
  * `sticks`: how far they are moved, see Frame. */
