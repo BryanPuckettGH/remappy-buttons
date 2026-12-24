@@ -15,7 +15,7 @@ No handheld is needed. The tests run the whole app on simulated ones: `tests/fak
 2. Say in `changes.json` what changed, in plain words. The app shows this text in its update window.
 3. Run `pnpm run package` and commit the zip with the rest.
 
-Once it is on `main`, every installed copy offers it as an update. GitHub runs the tests on every push, and one of them fails if the zip was not rebuilt.
+Once it is on `main`, every installed copy offers it as an update. GitHub runs the tests on every push, and one of them fails if the zip was not rebuilt. When they pass, GitHub also puts the zip out as a release. The install command and the download link take that one, because GitHub counts its downloads; the app itself reports nothing.
 
 ## Rules
 

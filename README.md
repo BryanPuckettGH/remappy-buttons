@@ -40,7 +40,7 @@ You need Decky Loader. Turn off other apps for the back buttons in Decky first, 
 
 **From the zip**
 
-1. Download `RemappyButtons.zip` on the handheld: open [download/RemappyButtons.zip](download/RemappyButtons.zip) and press the download button.
+1. On the handheld, download [RemappyButtons.zip](https://github.com/BryanPuckettGH/remappy-buttons/releases/latest/download/RemappyButtons.zip). Do not unzip it.
 2. In Game Mode open Decky, go to its settings, General, and turn on Developer mode.
 3. In the new Developer tab choose **Install Plugin from ZIP File** and pick the file.
 

@@ -3,13 +3,15 @@
 #   bash install.sh                      downloads the latest zip
 #   bash install.sh RemappyButtons.zip   uses a zip you already have
 set -euo pipefail
-URL="https://github.com/BryanPuckettGH/remappy-buttons/raw/main/download/RemappyButtons.zip"
+# The file of the latest release, because GitHub counts those downloads. The same zip is on main, in case that one is not there.
+URL="https://github.com/BryanPuckettGH/remappy-buttons/releases/latest/download/RemappyButtons.zip"
+SPARE="https://github.com/BryanPuckettGH/remappy-buttons/raw/main/download/RemappyButtons.zip"
 PLUGINS="$HOME/homebrew/plugins"
 [ "$EUID" -ne 0 ] || { echo "Run this without sudo. It asks for your password itself."; exit 1; }
 [ -d "$PLUGINS" ] || { echo "Decky Loader is not installed: $PLUGINS is missing."; exit 1; }
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-if [ $# -gt 0 ]; then cp "$1" "$TMP/p.zip"; else curl -fL "$URL" -o "$TMP/p.zip"; fi
+if [ $# -gt 0 ]; then cp "$1" "$TMP/p.zip"; else curl -fL "$URL" -o "$TMP/p.zip" || curl -fL "$SPARE" -o "$TMP/p.zip"; fi
 python3 -m zipfile -e "$TMP/p.zip" "$TMP/x"
 [ -f "$TMP/x/Remappy Buttons/main.py" ] || { echo "That zip is not Remappy Buttons."; exit 1; }
 sudo -v
