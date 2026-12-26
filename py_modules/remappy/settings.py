@@ -18,6 +18,7 @@ DEFAULTS = {
     "touched": [], "originals": {},
     "held": False,           # did InputPlumber ever have the controllers here?
     "check": {},             # what works on this handheld, see check.py
+    "counted": False,        # see counter.py
     "welcomed": None,        # the handheld on which the welcome window was read
     # The handover from Glowy, see takeover.py.
     "took_over": False,      # Glowy reads this: from now on the buttons are ours
@@ -25,7 +26,7 @@ DEFAULTS = {
     "imported": False,       # Glowy's choices were read, which happens once
     "came": None,            # what came along, until somebody has read it
 }
-THIS_DEVICE = ("touched", "originals", "held", "check", "welcomed", "took_over", "mine", "imported", "came")      # never part of a backup
+THIS_DEVICE = ("touched", "originals", "held", "check", "welcomed", "took_over", "mine", "imported", "came", "counted")      # never part of a backup
 
 
 def buttons(raw):
@@ -52,7 +53,7 @@ def clean(raw):
     s["pad"], s["originals"] = words(raw.get("pad")), words(raw.get("originals"))
     s["reconnect"] = raw.get("reconnect") is not False
     s["check"] = check.clean(raw.get("check"))
-    for k in ("held", "took_over", "mine", "imported"):
+    for k in ("held", "took_over", "mine", "imported", "counted"):
         s[k] = raw.get(k) is True
     if isinstance(raw.get("touched"), list):
         s["touched"] = [b for b in BACK if b in raw["touched"]]

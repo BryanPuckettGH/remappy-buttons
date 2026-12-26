@@ -486,3 +486,45 @@ def test_put_back_does_not_wait_for_another_handheld(app):
         assert await p.put_back() and p.settings["originals"] == {"strength": "100 100"}
         assert (await p.get_state())["pad"]                       # read without being asked
     run(app, job)
+
+
+def test_the_model_is_counted_once(app, monkeypatch):
+    main, s = app
+    main.WATCH_S, main.LOOK_AGAIN, main.COUNT_AGAIN_S = 0.02, 1, 0.1
+    asked, there = [], [False]
+    monkeypatch.setattr(main.counter, "count", lambda model: asked.append(model) or there[0])
+
+    async def job(p):
+        await asyncio.sleep(0.5)
+        assert len(asked) >= 2 and p.settings["counted"] is False       # no internet: again later
+        there[0] = True
+        await asyncio.sleep(0.3)
+        n = len(asked)
+        await asyncio.sleep(0.3)
+        assert len(asked) == n and p.settings["counted"] is True
+    run(app, job)
+
+    async def update(p):
+        await asyncio.sleep(0.3)
+        assert p.settings["counted"] is True
+    n = len(asked)
+    run(app, update)
+    assert len(asked) == n and set(asked) == {"go1"}
+
+
+def test_only_the_model_goes_to_github():
+    from remappy import counter
+    sent = []
+
+    class Answer:
+        def __enter__(self): return self
+        def __exit__(self, *e): pass
+        def read(self, n): return b"counted: go1\n"
+
+    def fetch(request, **kw):
+        sent.append(request)
+        return Answer()
+    assert counter.count("go1", fetch) and not counter.count("go1")
+    assert sent[0].full_url == "https://github.com/BryanPuckettGH/remappy-buttons/releases/download/handheld-count/go1.txt"
+    assert sent[0].data is None and list(sent[0].headers) == ["User-agent"]
+    assert counter.address("something new").endswith("/other.txt")

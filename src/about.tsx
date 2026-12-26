@@ -77,6 +77,10 @@ function AboutModal({ state, closeModal, close }: { state: State; closeModal?: (
         </div>
         <div className="rb-metric-label" style={{ marginBottom: 6 }}>{A.sister}</div>
         <Sisters state={state} before={leave} />
+        <div className="rb-note" style={{ margin: "10px 0" }}>
+          <div>{A.contact} <b style={{ color: "#fff" }}>{T.credit.mail}</b></div>
+          <div style={{ marginTop: 8 }}>{A.count}</div>
+        </div>
         <CoffeeCard wide before={leave} />
         <Tap className="rb-credit rb-credit-card" press={visit}>
           <FaGithub size={22} />

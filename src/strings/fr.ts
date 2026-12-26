@@ -225,10 +225,12 @@ export const fr: Strings = {
       lost: ["Des manettes qui restent connectées", "Quand SteamOS les perd après la veille, l'application les reconnecte."],
     },
     sister: "Faites pour aller ensemble",
+    contact: "Tu aimerais une fonction ? Écris-moi :",
+    count: "D'après vos retours, l'IA continuera d'être utilisée le moins possible et, comme mon temps est limité, je me concentre sur les appareils les plus utilisés. Pour m'y aider, le modèle de ton appareil sera envoyé à GitHub une fois par installation, afin que je puisse améliorer la compatibilité avec ces appareils. Seul le modèle est envoyé et rien d'autre : ni nom, ni compte, ni numéro de série.",
     translated: "Traduit par un ordinateur. Quelque chose sonne bizarre ? Dis-le-nous sur GitHub.",
     thanks: "Gratuit et open source, licence BSD à 3 clauses. S'appuie sur des idées et du code de LegionGoRemapper d'Aarron Lee et de Legion of Fans de marcodifatta. N'est pas faite par Valve ni par le fabricant de ta console.",
   },
-  credit: { by: "Créé par Bryan Puckett", link: "github.com/BryanPuckettGH" },
+  credit: { by: "Créé par Bryan Puckett", link: "github.com/BryanPuckettGH", mail: "bryan@southflmedia.com" },
   coffee: {
     title: "Offre-moi un café",
     text: "Cette application est gratuite. Pour dire merci, vise le code avec l'appareil photo de ton téléphone.",

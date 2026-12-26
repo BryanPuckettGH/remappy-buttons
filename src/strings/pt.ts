@@ -222,10 +222,12 @@ export const pt: Strings = {
       lost: ["Controles que continuam conectados", "Quando o SteamOS perde os controles depois de dormir, o app conecta de novo."],
     },
     sister: "Feitos um para o outro",
+    contact: "Gostaria de alguma função? Escreva para mim:",
+    count: "Com base nos comentários de vocês, a IA vai continuar sendo usada o mínimo possível e, como meu tempo é limitado, estou focando nos aparelhos mais usados. Para ajudar nisso, uma vez por instalação, o modelo do seu aparelho será enviado ao GitHub, para eu melhorar a compatibilidade com esses aparelhos. Só o modelo é enviado e mais nada: nem nome, nem conta, nem número de série.",
     translated: "Traduzido por computador. Algo soa estranho? Conte no GitHub.",
     thanks: "Grátis e de código aberto, licença BSD de 3 cláusulas. Baseado em ideias e código do LegionGoRemapper, de Aarron Lee, e do Legion of Fans, de marcodifatta. Não é feito pela Valve nem pelo fabricante do seu console.",
   },
-  credit: { by: "Criado por Bryan Puckett", link: "github.com/BryanPuckettGH" },
+  credit: { by: "Criado por Bryan Puckett", link: "github.com/BryanPuckettGH", mail: "bryan@southflmedia.com" },
   coffee: {
     title: "Me pague um café",
     text: "Este app é grátis. Para agradecer, aponte a câmera do celular para o código.",

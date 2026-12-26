@@ -229,10 +229,12 @@ export const en = {
       lost: ["Controllers that stay connected", "When SteamOS loses them after sleep, the app connects them again."],
     } as Record<string, [string, string]>,
     sister: "Made to go together",
+    contact: "Is there a feature you would like? Write to me:",
+    count: "Based on feedback, AI will continue to be used at a bare minimum, and since my time is limited, I'm focusing on the devices people use the most. To help with that, once per installation, your device model will be sent to GitHub so I can optimize compatibility for those devices. Only the device model is sent and nothing else, so no name, no account, and no serial number.",
     translated: "",
     thanks: "Free and open source, BSD 3-Clause license. Built on ideas and code from LegionGoRemapper by Aarron Lee and Legion of Fans by marcodifatta. Not made by Valve or by the maker of your handheld.",
   },
-  credit: { by: "Created by Bryan Puckett", link: "github.com/BryanPuckettGH" },
+  credit: { by: "Created by Bryan Puckett", link: "github.com/BryanPuckettGH", mail: "bryan@southflmedia.com" },
   coffee: {
     title: "Buy me a coffee",
     text: "This app is free. To say thanks, point your phone's camera at the code.",

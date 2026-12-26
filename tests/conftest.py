@@ -20,3 +20,10 @@ decky.emit, decky.emitted = emit, []
 sys.modules["decky"] = decky
 
 from remappy import hw  # noqa: E402,F401
+
+from remappy import counter  # noqa: E402
+
+
+def no_internet(*args, **kw):
+    raise OSError("no test asks the internet")
+counter.count.__defaults__ = (no_internet,)

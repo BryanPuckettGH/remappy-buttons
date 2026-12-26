@@ -12,7 +12,7 @@ import time
 from collections import deque
 
 import decky
-from remappy import check, devices, gear, goodbye, hw, pages, report, settings as cfg, system, takeover, update
+from remappy import check, counter, devices, gear, goodbye, hw, pages, report, settings as cfg, system, takeover, update
 from remappy.backups import Backups
 from remappy.cells import Cells
 from remappy.controls import OTHER, UNSURE, Controls
@@ -31,6 +31,7 @@ HOME = decky.DECKY_USER_HOME
 VERSION = getattr(decky, "DECKY_PLUGIN_VERSION", "?")
 UPDATE_EVERY_S = 6 * 3600
 WATCH_S = 5
+COUNT_AGAIN_S = 3600    # how often it is tried to count the model, without internet
 LOOK_AGAIN = 12         # times that, until the back buttons are looked at again
 PANEL_S = 6             # the panel asks more often than that, so afterwards it counts as closed
 FEEL_S = 0.05           # how often the back buttons are looked at while it is open
@@ -333,12 +334,21 @@ class Plugin:
                     await self._look_after_buttons()
                 if n % 6 == 0:
                     self.rivals = await asyncio.to_thread(system.rivals, self.s, self.plugins)
+                if n % (COUNT_AGAIN_S // WATCH_S) == LOOK_AGAIN:
+                    self.counting = asyncio.get_running_loop().create_task(self._count())      # not awaited: the internet can be slow
                 n += 1
             except asyncio.CancelledError:
                 raise
             except Exception:
                 decky.logger.exception("watch error")
             await asyncio.sleep(WATCH_S)
+
+    async def _count(self):
+        """Tells how many handhelds of each model have this app, see counter.py. Once, ever."""
+        if self.settings["counted"] or not await asyncio.to_thread(counter.count, self.device["id"]):
+            return
+        self.settings["counted"] = True
+        self._save()
 
     async def _everything_again(self):
         await self._apply_buttons()

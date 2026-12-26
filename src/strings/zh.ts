@@ -222,10 +222,12 @@ export const zh: Strings = {
       lost: ["手柄不掉线", "睡眠后 SteamOS 丢失手柄时，应用会重新连接。"],
     },
     sister: "天生一对",
+    contact: "想要什么新功能？写信给我：",
+    count: "根据大家的反馈，AI 会继续尽量少用；而我的时间有限，所以会专注于大家用得最多的设备。为此，每次安装时会把你的设备型号发送给 GitHub 一次，方便我改进对这些设备的兼容性。只发送设备型号，别的都不发送：没有姓名，没有账号，也没有序列号。",
     translated: "由电脑翻译。哪里读着奇怪？请在 GitHub 上告诉我们。",
     thanks: "免费开源，BSD 三条款许可证。参考了 Aarron Lee 的 LegionGoRemapper 和 marcodifatta 的 Legion of Fans 的想法和代码。不是 Valve 或掌机厂商的产品。",
   },
-  credit: { by: "作者：Bryan Puckett", link: "github.com/BryanPuckettGH" },
+  credit: { by: "作者：Bryan Puckett", link: "github.com/BryanPuckettGH", mail: "bryan@southflmedia.com" },
   coffee: {
     title: "请我喝杯咖啡",
     text: "这个应用是免费的。想说声谢谢，就用手机相机对准二维码。",

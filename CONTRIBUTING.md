@@ -15,7 +15,7 @@ No handheld is needed. The tests run the whole app on simulated ones: `tests/fak
 2. Say in `changes.json` what changed, in plain words. The app shows this text in its update window.
 3. Run `pnpm run package` and commit the zip with the rest.
 
-Once it is on `main`, every installed copy offers it as an update. GitHub runs the tests on every push, and one of them fails if the zip was not rebuilt. When they pass, GitHub also puts the zip out as a release. The install command and the download link take that one, because GitHub counts its downloads; the app itself reports nothing.
+Once it is on `main`, every installed copy offers it as an update. GitHub runs the tests on every push, and one of them fails if the zip was not rebuilt. When they pass, GitHub also puts the zip out as a release. The install command and the download link take that one, because GitHub counts its downloads; the app itself only counts its model once (`counter.py`), with files in a release of its own, `handheld-count`. Never delete that release or replace its files: the count would start from 0 again.
 
 ## Rules
 
@@ -53,6 +53,7 @@ Every word on the handheld is in `src/strings/`, one file for each language, and
 | `py_modules/remappy/reconnect.py`, `src/reconnect.tsx` | Controllers that SteamOS has lost |
 | **The rest** | |
 | `py_modules/remappy/controls.py` | Vibration and touchpad settings |
+| `py_modules/remappy/counter.py` | Counts the model of the handheld, once per installation |
 | `py_modules/remappy/cells.py` | The battery of each controller |
 | `py_modules/remappy/phone.py`, `pages.py`, `phrases.py` | The report on a phone, with its words |
 | **The panel** | |
@@ -61,4 +62,4 @@ Every word on the handheld is in `src/strings/`, one file for each language, and
 | `src/games.tsx` | The games with their own buttons |
 | `src/strings/` | Every visible word, one file for each language |
 
-These files are the same in all three of our apps: `update.py`, `backups.py`, `kidmode.py`, `devices.py`, `goodbye.py`, `updatewindow.tsx`, `pickwindow.tsx`, `welcomewindow.tsx` and `coffee.tsx`. A change there belongs into [Steamy Power](https://github.com/BryanPuckettGH/steamy-power) first.
+These files are the same in all three of our apps: `update.py`, `backups.py`, `kidmode.py`, `devices.py`, `goodbye.py`, `counter.py`, `updatewindow.tsx`, `pickwindow.tsx`, `welcomewindow.tsx` and `coffee.tsx`. A change there belongs into [Steamy Power](https://github.com/BryanPuckettGH/steamy-power) first.

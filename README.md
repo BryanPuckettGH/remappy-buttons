@@ -90,6 +90,7 @@ English, Español, Deutsch, Français, Português (Brasil) and 简体中文. The
 
 - **Everything goes back.** Turning the plugin off gives the buttons back. Uninstalling also puts the vibration and touchpad settings back.
 - **The phone page** for a report exists only while its window is open, for ten minutes at most, on your own network, at an address with a random key.
+- **One thing is sent, once per installation:** the model of your handheld, for example "Legion Go". That shows which handhelds to work on first. The app fetches a tiny file from GitHub that is named after the model, and GitHub counts how often. Updates are not counted. No name, no account and no serial number is sent. The code is in [counter.py](py_modules/remappy/counter.py).
 - **Reports** hold no names, games, serial numbers or addresses. You see the text before you send it, and nothing is sent by itself.
 - **Kid Mode** in Steamy Power locks this app too, with the same PIN.
 
