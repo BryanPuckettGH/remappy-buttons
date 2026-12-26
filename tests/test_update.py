@@ -96,3 +96,20 @@ def test_the_shipped_zip_matches_the_source():
         assert len(files) > 10
         for f in (*(ROOT / n for n in ("main.py", "package.json", "plugin.json", "README.md")), *files):
             assert z.read(f"{NAME}/{f.relative_to(ROOT)}") == f.read_bytes(), f
+
+
+def test_when_github_is_asked_again(monkeypatch):
+    """Every ten minutes, also when it slept in between, and at once after a try without internet."""
+    now = [1000.0]
+    clocks = []
+    monkeypatch.setattr(update.time, "clock_gettime", lambda clock: clocks.append(clock) or now[0])
+    seen = {"latest": None, "at": None}
+    assert update.due(seen)
+    now[0] += update.EVERY_S - 1
+    assert not update.due(seen)
+    now[0] += 1
+    assert update.due(seen) and not update.due(seen)
+    seen["failed"] = True
+    now[0] += update.RETRY_S
+    assert update.due(seen)
+    assert set(clocks) == {update.time.CLOCK_BOOTTIME}      # the one that goes on during sleep

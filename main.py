@@ -29,7 +29,6 @@ SETTINGS = os.path.join(decky.DECKY_PLUGIN_SETTINGS_DIR, "settings.json")
 RUNTIME = decky.DECKY_PLUGIN_RUNTIME_DIR
 HOME = decky.DECKY_USER_HOME
 VERSION = getattr(decky, "DECKY_PLUGIN_VERSION", "?")
-UPDATE_EVERY_S = 6 * 3600
 WATCH_S = 5
 COUNT_AGAIN_S = 3600    # how often it is tried to count the model, without internet
 LOOK_AGAIN = 12         # times that, until the back buttons are looked at again
@@ -750,14 +749,16 @@ class Plugin:
 
     # ------------------------------------------------------------ updates and the two other apps
     async def check_update(self, now: bool = False):
-        """GitHub is asked every six hours, or at once with `now`."""
-        t, error = time.monotonic(), None
-        if now or self.update["at"] is None or t - self.update["at"] >= UPDATE_EVERY_S:
-            self.update["at"] = t
+        """The panel asks this when it opens. How often GitHub itself is asked: update.due().
+        With `now` at once."""
+        error = None
+        if update.due(self.update) or now:
             try:
                 self.update["latest"] = await asyncio.to_thread(update.latest)
+                self.update["failed"] = False
             except update.UpdateError as e:
                 error = str(e)
+                self.update["failed"] = True
         latest = self.update["latest"]
         available = update.newer(latest, VERSION)
         news = await asyncio.to_thread(update.changes, VERSION, latest) if now and available else []

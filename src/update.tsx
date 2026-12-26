@@ -1,6 +1,7 @@
 import { ButtonItem, PanelSection } from "@decky/ui";
 import { Component, useEffect, useState, type ReactNode } from "react";
 import { api, type Installed, type Other } from "./api";
+import { tellJokes, type DeckyEvents } from "./funny";
 import { RemappyLogo } from "./logo";
 import { T } from "./strings";
 import { ACCENT, ACCENT_SOFT } from "./styles";
@@ -14,7 +15,7 @@ const UPDATE = 2;
 
 /** Decky's own installer, the one behind its store. It asks for confirmation, swaps
  * the files and restarts only this plugin. It is not an official plugin API. */
-type DeckyBackend = { call: (route: string, ...args: unknown[]) => Promise<unknown> };
+type DeckyBackend = DeckyEvents & { call: (route: string, ...args: unknown[]) => Promise<unknown> };
 
 /** This app, or another one of ours. Gives the code of what went wrong, or null. */
 export async function install(who: Other | null = null): Promise<string | null> {
@@ -22,11 +23,17 @@ export async function install(who: Other | null = null): Promise<string | null> 
   if (file.error !== undefined) return file.error;
   const decky = (window as unknown as { DeckyBackend?: DeckyBackend }).DeckyBackend;
   if (!decky?.call) return "failed";
-  await decky.call("utilities/install_plugin", `file://${file.path}`, file.name, file.version, file.hash, file.again ? UPDATE : INSTALL);
+  const hush = tellJokes(decky, file.name, () => deckyState()?.publicState().plugins.some((p) => p.name === file.name && p.version === file.version) ?? true);
+  try {
+    await decky.call("utilities/install_plugin", `file://${file.path}`, file.name, file.version, file.hash, file.again ? UPDATE : INSTALL);
+  } catch (e) {
+    hush();
+    throw e;
+  }
   return null;
 }
 
-type Loaded = { name: string };
+type Loaded = { name: string; version?: string };
 type DeckyState = {
   publicState: () => { activePlugin: Loaded | null; plugins: Loaded[] };
   setActivePlugin: (name: string) => void;
@@ -153,7 +160,21 @@ export function useUpdate(offer: boolean) {
   const [latest, setLatest] = useState<string | null>(null);
   const onSkip = () => setLatest(null);
   useEffect(() => {
-    api.checkUpdate(false).then((r) => setLatest(r.available && !isSkipped(T.name, r.latest) ? r.latest : null), () => undefined);
+    let here = true;
+    let again: ReturnType<typeof setTimeout> | undefined;
+    // Right after sleep there is often no Wi-Fi yet, so one try is not enough. Not for longer than
+    // a minute: later, a window that comes by itself would only be in the way.
+    const look = async (tries: number) => {
+      const r = await api.checkUpdate(false).catch(() => null);
+      if (!here) return;
+      if (r) setLatest(r.available && !isSkipped(T.name, r.latest) ? r.latest : null);
+      if ((!r || r.error) && tries > 1) again = setTimeout(() => void look(tries - 1), 10_000);
+    };
+    void look(6);
+    return () => {
+      here = false;
+      clearTimeout(again);
+    };
   }, []);
   useEffect(() => {
     if (!offer || latest === null) return;
